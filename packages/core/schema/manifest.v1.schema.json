@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://seisin.app/schema/manifest.v1.json",
+  "type": "object",
+  "required": ["schema", "site", "files", "editable", "dependencies", "handover"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "seisin.manifest.v1" },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "entry", "language"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "entry": { "type": "string", "pattern": "^/[a-z0-9._/-]{1,198}$" },
+        "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$" }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 39,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role", "bytes", "contentType", "sha256"],
+        "properties": {
+          "path": { "type": "string", "pattern": "^/[a-z0-9._/-]{1,198}$" },
+          "role": { "enum": ["page", "style", "script", "image", "font", "data", "other"] },
+          "bytes": { "type": "integer", "minimum": 0, "maximum": 8400000 },
+          "contentType": { "type": "string", "maxLength": 100 },
+          "sha256": { "type": "string", "pattern": "^0x[0-9a-f]{64}$" }
+        }
+      }
+    },
+    "editable": {
+      "type": "array",
+      "maxItems": 60,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "file", "kind", "label"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,39}$" },
+          "file": { "type": "string", "pattern": "^/[a-z0-9._/-]{1,198}$" },
+          "kind": { "enum": ["text", "link", "image"] },
+          "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "maxLength": { "type": "integer", "minimum": 1, "maximum": 2000 }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["external", "backend"],
+      "properties": {
+        "external": { "const": [] },
+        "backend": { "const": false },
+        "externalLinks": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "pattern": "^(https://|mailto:|tel:)[^\\s\"'<>]{1,300}$" }
+        }
+      }
+    },
+    "handover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["notes"],
+      "properties": { "notes": { "type": "string", "maxLength": 1000 } }
+    }
+  }
+}

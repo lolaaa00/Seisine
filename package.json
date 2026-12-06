@@ -1,0 +1,15 @@
+{
+  "name": "seisin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "build": "pnpm -r build",
+    "e2e": "pnpm --filter web e2e",
+    "verify:all": "pnpm test && pnpm lint && forge test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

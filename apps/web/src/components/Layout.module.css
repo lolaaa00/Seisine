@@ -1,0 +1,49 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--max-page);
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--rule);
+}
+
+.logo {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.tagline {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  margin-left: var(--space-2);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.navLink {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  color: var(--ink);
+}
+
+.main {
+  max-width: var(--max-page);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+.connectBtn {
+  font-size: var(--text-sm);
+}

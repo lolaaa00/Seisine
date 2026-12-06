@@ -1,0 +1,71 @@
+# Decision Log
+
+### D-001 · 2026-12-04 · Product name confirmed as Seisin
+Context: BUILD.md §1.1 names the product Seisin with known risk (getseisin.com exists).
+Decision: Use Seisin throughout. Keep PRODUCT_NAME as a single config constant for easy rename.
+Alternatives considered: Sasine (Scots form), Traditio (fallback).
+Effect on spec: None; aligns with BUILD.md.
+Approval: Owner's prior decision per BUILD.md.
+
+### D-002 · 2026-12-04 · Tool versions recorded
+Context: P0 setup check.
+Decision: Node v22.23.5, pnpm 9.15.9, Foundry 1.7.1 (forge/anvil/cast), git 2.50.1.
+Alternatives considered: None.
+Effect on spec: None.
+Approval: None needed.
+
+### D-003 · 2026-12-04 · EVM version changed from paris to cancun
+Context: T13 validation showed contracts use post-Paris opcodes. `paris` → `NotActivated`, `shanghai` → partial (registry calls fail), `cancun` → all pass.
+Decision: Set `evm_version = "cancun"` in foundry.toml. BUILD.md §4.6 said paris "until T13 says otherwise."
+Alternatives considered: shanghai (partial support only).
+Effect on spec: Deviation from initial BUILD.md default; T13 outcome overrides per spec.
+Approval: None needed; spec anticipated this.
+
+### D-004 · 2026-12-04 · setOperator takes uint256 duration, not uint40 timestamp
+Context: T13 bytecode scan found `setOperator(address,address,uint256)`. TTL is a duration in seconds (max `OPERATOR_TTL_MAX()` = 2592000 = 30 days), not an absolute timestamp.
+Decision: Updated ISiteRegistry interface. All operator TTL values are durations.
+Alternatives considered: None; this is the actual on-chain interface.
+Effect on spec: BUILD.md §5.3 may reference uint40; actual is uint256.
+Approval: None needed; evidence-based correction.
+
+### D-005 · 2026-12-04 · Operator model: single operator, no delegation, voided on transfer
+Context: T1-T4 results: transfer voids operators, revocation via ttl=0 works, no delegation, no self-renewal.
+Decision: Settlement contract does not need to explicitly revoke operators. Transfer alone secures the buyer.
+Alternatives considered: Explicit revocation before transfer (unnecessary per T1).
+Effect on spec: Simplifies settlement contract.
+Approval: None needed; architecture follows evidence.
+
+### D-006 · 2026-12-04 · Registry has additional view functions not in BUILD.md
+Context: Bytecode scan found: operatorOf, operatorUntil, operatorSetBy, canEdit, isOwner, opener, OPERATOR_TTL_MAX, CHUNKS_MAX, CHUNK_MAX.
+Decision: Added to ISiteRegistry interface. Use canEdit for pre-flight checks, operatorOf/operatorUntil for operator ledger replay.
+Alternatives considered: Ignore (would miss useful pre-flight checks).
+Effect on spec: Enriches the available on-chain data for verification.
+Approval: None needed.
+
+### D-007 · 2026-12-04 · Deal storage split into 5 sub-structs; via_ir enabled
+Context: Solidity 0.8.24 legacy codegen cannot handle structs with >8 ABI-encoded fields (stack-too-deep in generated assembly). BUILD.md's Deal struct has 26 fields.
+Decision: Split into DealCore (6), DealConfig (9), DealState (4), DealTimestamps (6), DealFingerprints (2). Enable via_ir=true for Yul pipeline which handles deep stacks. Compilation ~3 min. Views return sub-structs (getDealCore, getDealConfig, getDealState, getDealTimestamps, getDealFingerprints). DealOpened event split into DealOpened + DealWindows. OpenParams split into OpenParams + OpenWindows + bytes scope.
+Alternatives considered: Flatten to primitive args (ABI changes, worse DX), or fewer fields (spec requires all).
+Effect on spec: Same on-chain semantics; view API uses multiple getters instead of one getDeal.
+Approval: None needed; engineering accommodation.
+
+### D-008 · 2026-12-07 · Frontend architecture: React + wagmi + CSS Modules
+Context: P6 implementation. §4 specifies Vite + React + TypeScript + viem + wagmi, CSS Modules.
+Decision: Built all screens per §3.2 route table. Kit components (Button, DeedPanel, HashChip, StatusChip, TxError) built as internal kit per §3.4. No UI library.
+Alternatives considered: None; spec prescribes this stack.
+Effect on spec: None.
+Approval: None needed.
+
+### D-009 · 2026-12-07 · Error catalogue covers all 28 contract errors
+Context: §3.10 requires every custom error mapped to message/movedAssets/nextAction.
+Decision: Implemented in `packages/core/src/errors.ts`. Added USDC pause and blacklist detection. Unknown errors show "The transaction failed and nothing moved" per spec.
+Alternatives considered: None.
+Effect on spec: Implements §3.10.
+Approval: None needed.
+
+### D-010 · 2026-12-07 · Deployment deferred pending owner approval
+Context: §14.1 requires explicit human approval for any mainnet transaction. Deploy script is ready.
+Decision: `contracts/script/Deploy.s.sol` created with all constructor parameters read from env. Will not execute without owner running it with funded keystore.
+Alternatives considered: None; approval gate is mandatory.
+Effect on spec: None; follows §14.1.
+Approval: Required before execution.

@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+dist/
+out/
+cache/
+artifacts/
+broadcast/
+*.keystore
+*.password
+.DS_Store
+docs/evidence/
+!docs/evidence/.gitkeep
+packages/core/dist/
+apps/web/dist/

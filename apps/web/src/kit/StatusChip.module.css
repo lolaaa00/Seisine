@@ -1,0 +1,16 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.active { background: #d4edda; color: var(--verdigris); }
+.pending { background: #fff3cd; color: var(--ochre); }
+.terminal { background: var(--slate-wash); color: var(--ink-soft); }
+.error { background: #f8d7da; color: var(--wax); }

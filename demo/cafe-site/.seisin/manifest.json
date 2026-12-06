@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "site": {
+    "name": "Corner Cafe",
+    "description": "A small neighbourhood cafe website with home, menu and contact pages."
+  },
+  "entry": "/index.html",
+  "fallback": "/index.html",
+  "files": [
+    {
+      "path": "/index.html",
+      "contentType": "text/html"
+    },
+    {
+      "path": "/menu.html",
+      "contentType": "text/html"
+    },
+    {
+      "path": "/contact.html",
+      "contentType": "text/html"
+    },
+    {
+      "path": "/style.css",
+      "contentType": "text/css"
+    }
+  ],
+  "editable": [
+    "/menu.html",
+    "/contact.html"
+  ]
+}
