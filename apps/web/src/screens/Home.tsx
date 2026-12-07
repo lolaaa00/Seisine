@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
-import { useAccount } from 'wagmi';
+import { useAccount, useConnect } from 'wagmi';
+import { injected } from 'wagmi/connectors';
 import { Button, Seal } from '../kit';
 import s from './Home.module.css';
 
 export function Home() {
   const { isConnected } = useAccount();
+  const { connect } = useConnect();
   return (
     <div className={s.page}>
       <div className={s.hero}>
@@ -47,7 +49,10 @@ export function Home() {
             <Link to="/mine"><Button variant="secondary">Find my handovers</Button></Link>
           </>
         ) : (
-          <p className={s.connectPrompt}>Connect your wallet to begin.</p>
+          <div className={s.connectPanel}>
+            <p className={s.connectText}>Connect your wallet to start or join a handover. Seisin reads the X Layer contract to identify your role and show your deals.</p>
+            <Button onClick={() => connect({ connector: injected() })}>Connect wallet</Button>
+          </div>
         )}
       </div>
 

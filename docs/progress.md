@@ -172,7 +172,11 @@ Done:
 - Accept screen: Skeleton loading state replaces plain text
 - Print stylesheet: BetaStrip, header, footer, network guard hidden when printing
 - Global print override: white background, black text
-- 105 Vitest tests passing; production build 764 KB / 234 KB gzip
+- Home: Connect wallet panel with explanatory text (§3.8 wallet-not-connected state)
+- Mine: proper not-connected state with EmptyState + explanation, Skeleton loading
+- Register strip: mobile collapse to current-step summary with "All steps" expander (§3.4 under 768px)
+- 105 Vitest tests passing; production build 765 KB / 234 KB gzip
+- Verified: no horizontal scroll at 360px
 
 ## Status summary (2026-12-07, deadline day)
 

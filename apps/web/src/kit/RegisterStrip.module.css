@@ -4,6 +4,16 @@
   gap: 0;
 }
 
+.mobileSummary {
+  display: none;
+}
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
 .entry {
   display: flex;
   align-items: baseline;
@@ -50,6 +60,45 @@
 .txLink:hover {
   color: var(--ink);
   text-decoration-color: var(--ink);
+}
+
+@media (max-width: 767px) {
+  .mobileSummary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    font-size: var(--text-sm);
+  }
+
+  .mobileEvent {
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .mobileDate {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--ink-soft);
+  }
+
+  .expandBtn {
+    font-size: var(--text-xs);
+    color: var(--verdigris);
+    text-decoration: underline;
+    min-height: 44px;
+    padding: 0 var(--space-2);
+  }
+
+  .entries {
+    display: none;
+  }
+
+  .entriesExpanded {
+    display: flex;
+    border-top: 1px solid var(--rule);
+    margin-top: var(--space-2);
+  }
 }
 
 @media (max-width: 480px) {

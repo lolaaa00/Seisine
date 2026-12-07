@@ -80,6 +80,25 @@
   text-align: center;
 }
 
+.connectPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+
+.connectText {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  text-align: center;
+  max-width: 45ch;
+  line-height: 1.5;
+}
+
 .sampleLink {
   text-align: center;
   margin-top: var(--space-6);

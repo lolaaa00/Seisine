@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAccount, useReadContracts } from 'wagmi';
 import { SEISIN_ABI, type DealState, DEAL_STATES } from '@seisin/core';
-import { StatusChip, Button, EmptyState } from '../kit';
+import { StatusChip, Button, EmptyState, Skeleton } from '../kit';
 import { useSeisinAddress } from '../state/contracts';
 import s from './Mine.module.css';
 
@@ -19,7 +19,7 @@ export function Mine() {
   const [role, setRole] = useState<Role>('seller');
   const roleCode = ROLES.find((r) => r.value === role)!.code;
 
-  const { data: countData } = useReadContracts({
+  const { data: countData, isLoading: isCountLoading } = useReadContracts({
     contracts: [
       {
         address: seisin,
@@ -69,8 +69,9 @@ export function Mine() {
 
   if (!isConnected) {
     return (
-      <div className={s.notConnected}>
-        <p style={{ marginBottom: 'var(--space-4)' }}>Connect your wallet to see your handovers.</p>
+      <div className={s.page}>
+        <h1 className={s.title}>My handovers</h1>
+        <EmptyState message="Connect your wallet to see your handovers. Seisin reads the contract to find deals where your address is seller, buyer or reviewer." />
       </div>
     );
   }
@@ -90,7 +91,9 @@ export function Mine() {
         ))}
       </div>
 
-      {count === 0 ? (
+      {isCountLoading ? (
+        <Skeleton lines={3} />
+      ) : count === 0 ? (
         <EmptyState message={`No handovers as ${role}.`}>
           {role === 'seller' && (
             <Link to="/new"><Button>Start a handover</Button></Link>
