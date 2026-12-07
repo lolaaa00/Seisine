@@ -175,6 +175,8 @@ Done:
 - Home: Connect wallet panel with explanatory text (§3.8 wallet-not-connected state)
 - Mine: proper not-connected state with EmptyState + explanation, Skeleton loading
 - Register strip: mobile collapse to current-step summary with "All steps" expander (§3.4 under 768px)
+- Review and Accept breadcrumbs now show StatusChip per §3.3
+- Note privacy warning per §3.7 ("Do not include personal or private information")
 - 105 Vitest tests passing; production build 765 KB / 234 KB gzip
 - Verified: no horizontal scroll at 360px
 

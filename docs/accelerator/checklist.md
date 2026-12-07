@@ -13,8 +13,8 @@
 ## What is real
 
 - Settlement contract: fully implemented and unit tested (61 Foundry tests, 12 suites)
-- Core library: types, fingerprint, manifest validation, error catalogue, outcome labels (104 Vitest tests)
-- Web app: all routes, 15 kit components, all transaction actions, responsive layout, mobile tabs, error states, wallet balances, fund disclosure gate, toast feedback, print stylesheet
+- Core library: types, fingerprint, manifest validation, error catalogue, outcome labels (105 Vitest tests)
+- Web app: 11 routes, 15 kit components, all transaction actions, responsive layout (360/768/1024), mobile tabs, error states, wallet balances, fund disclosure gate, toast feedback, print stylesheet, 404 route, breadcrumb state chips, register strip mobile collapse, wallet-not-connected states
 - Validation: 9 of 15 tests passed against live X Layer
 
 ## What is not real
