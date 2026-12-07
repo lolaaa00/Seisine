@@ -74,7 +74,7 @@ export function Review() {
   return (
     <div className={s.page}>
       <div className={s.breadcrumb}>
-        <Link to={`/h/${id}`}>Handover #{id}</Link> &rsaquo; Review
+        <Link to={`/h/${id}`}>Handover #{id}</Link> &rsaquo; Review <StatusChip state={state} />
       </div>
 
       <div className={s.header}>
@@ -150,6 +150,7 @@ export function Review() {
             <div className={s.noteCount} style={noteTooLong ? { color: 'var(--wax)' } : undefined}>
               {noteBytes.length} / 1000 bytes
             </div>
+            <p className={s.noteWarning}>Do not include personal or private information.</p>
           </div>
 
           <div className={s.decisionBar}>

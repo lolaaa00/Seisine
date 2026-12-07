@@ -3,7 +3,7 @@ import { useAccount, useReadContracts } from 'wagmi';
 import { SEISIN_ABI, DEAL_STATES, type DealState, formatUSDC } from '@seisin/core';
 import { useSeisinAddress } from '../state/contracts';
 import { useSeisinTx } from '../hooks/useSeisinTx';
-import { Button, DeedPanel, HashChip, Skeleton, ErrorState, TxError, TxProgress } from '../kit';
+import { Button, DeedPanel, HashChip, Skeleton, ErrorState, StatusChip, TxError, TxProgress } from '../kit';
 import type { TxStep } from '../kit/TxProgress';
 import s from './Accept.module.css';
 
@@ -83,7 +83,7 @@ export function Accept() {
   return (
     <div className={s.page}>
       <div className={s.breadcrumb}>
-        <Link to={`/h/${id}`}>Handover #{id}</Link> &rsaquo; Accept and pay
+        <Link to={`/h/${id}`}>Handover #{id}</Link> &rsaquo; Accept and pay <StatusChip state={state} />
       </div>
 
       <DeedPanel clause="§ 1" title="Accept and pay">

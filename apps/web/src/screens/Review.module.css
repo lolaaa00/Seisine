@@ -136,6 +136,12 @@
   text-align: right;
 }
 
+.noteWarning {
+  font-size: var(--text-xs);
+  color: var(--ochre);
+  margin-top: var(--space-1);
+}
+
 .loading {
   text-align: center;
   padding: var(--space-12) 0;
