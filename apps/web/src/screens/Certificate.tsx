@@ -10,7 +10,7 @@ import {
   reasonLabel,
   outcomeSealText,
 } from '@seisin/core';
-import { DeedPanel, HashChip, Button, Seal } from '../kit';
+import { DeedPanel, HashChip, Button, Seal, Skeleton } from '../kit';
 import type { SealLevel } from '../kit/Seal';
 import { useSeisinAddress } from '../state/contracts';
 import s from './Certificate.module.css';
@@ -99,7 +99,7 @@ export function Certificate() {
   });
 
   if (isLoading) {
-    return <div className={s.loading}>Loading certificate…</div>;
+    return <div className={s.loading}><Skeleton lines={6} /></div>;
   }
 
   const core = data?.[0]?.result as any;

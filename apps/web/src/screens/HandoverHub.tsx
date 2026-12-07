@@ -10,7 +10,8 @@ import {
   formatUSDC,
   reasonLabel,
 } from '@seisin/core';
-import { StatusChip, DeedPanel, HashChip, Button, TxError } from '../kit';
+import { StatusChip, DeedPanel, HashChip, Button, TxError, RegisterStrip, Skeleton } from '../kit';
+import type { RegisterEntry } from '../kit/RegisterStrip';
 import { useSeisinAddress } from '../state/contracts';
 import { useSeisinTx } from '../hooks/useSeisinTx';
 import { useUsdcApproval } from '../hooks/useUsdcApproval';
@@ -49,7 +50,7 @@ export function HandoverHub() {
   const price = (data?.[1]?.result as any)?.price as bigint ?? 0n;
   const approval = useUsdcApproval(seisin, price);
 
-  if (isLoading) return <div className={s.loading}>Loading handover #{id}…</div>;
+  if (isLoading) return <div className={s.loading}><Skeleton lines={5} /></div>;
   if (error) return <div className={s.error}>Failed to load handover: {error.message}</div>;
 
   const core = data?.[0]?.result as any;
@@ -210,11 +211,23 @@ export function HandoverHub() {
   const next = getNextAction();
   const isBusy = tx.phase === 'pending' || tx.phase === 'confirming' || approval.isApproving;
 
-  const registerSteps = [
-    { label: 'Opened', done: true, ts: timestamps.openedAt },
-    { label: 'Funded', done: ['Funded', 'Submitted', 'Correcting', 'Disputed', 'Settled'].includes(state), ts: timestamps.fundBy },
-    { label: 'Submitted', done: ['Submitted', 'Disputed', 'Settled'].includes(state) },
-    { label: 'Settled', done: state === 'Settled' },
+  function fmtDate(ts: number): string {
+    if (!ts) return '—';
+    return new Date(ts * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+
+  const registerEntries: RegisterEntry[] = [
+    { date: fmtDate(Number(timestamps.openedAt)), event: 'Opened', active: state === 'Opened' },
+    ...((['Funded', 'Submitted', 'Correcting', 'Disputed', 'Settled'] as DealState[]).includes(state)
+      ? [{ date: fmtDate(Number(timestamps.fundBy)), event: 'Funded', active: state === 'Funded' }]
+      : []),
+    ...((['Submitted', 'Disputed', 'Settled'] as DealState[]).includes(state)
+      ? [{ date: fmtDate(Number(timestamps.submitBy)), event: 'Submitted', active: state === 'Submitted' }]
+      : []),
+    ...(state === 'Correcting' ? [{ date: '—', event: 'Correcting', active: true }] : []),
+    ...(state === 'Disputed' ? [{ date: '—', event: 'Disputed', active: true }] : []),
+    ...(state === 'Settled' ? [{ date: '—', event: 'Settled', active: true }] : []),
+    ...(state === 'Cancelled' ? [{ date: '—', event: 'Cancelled', active: true }] : []),
   ];
 
   return (
@@ -331,14 +344,7 @@ export function HandoverHub() {
         )}
 
         <DeedPanel clause="§ 2" title="Register">
-          <div className={s.register}>
-            {registerSteps.map((step, i) => (
-              <div key={i} className={s.registerEntry}>
-                <span className={`${s.dot} ${step.done ? s.dotDone : ''}`} />
-                <span>{step.label}</span>
-              </div>
-            ))}
-          </div>
+          <RegisterStrip entries={registerEntries} />
         </DeedPanel>
 
         {fingerprints?.submitted && fingerprints.submitted !== '0x0000000000000000000000000000000000000000000000000000000000000000' && (

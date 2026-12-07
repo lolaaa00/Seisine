@@ -32,6 +32,9 @@ export function Layout() {
           <span className={s.tagline}>Delivered means yours.</span>
         </div>
         <nav className={s.nav} aria-label="Main">
+          {isConnected && (
+            <Link to="/new" className={s.navLink}>Start a handover</Link>
+          )}
           <Link to="/risks" className={s.navLink}>Risks</Link>
           {isConnected && (
             <Link to="/mine" className={s.navLink}>
