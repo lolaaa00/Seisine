@@ -80,6 +80,22 @@
   text-align: center;
 }
 
+.sampleLink {
+  text-align: center;
+  margin-top: var(--space-6);
+}
+
+.sampleAnchor {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+}
+
+.sampleAnchor:hover {
+  color: var(--ink);
+}
+
 @media (max-width: 480px) {
   .steps {
     padding: var(--space-4);

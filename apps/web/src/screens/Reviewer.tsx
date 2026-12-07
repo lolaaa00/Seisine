@@ -9,7 +9,7 @@ import {
   formatUSDC,
   reasonLabel,
 } from '@seisin/core';
-import { DeedPanel, HashChip, Button, StatusChip, TxError } from '../kit';
+import { DeedPanel, HashChip, Button, StatusChip, TxError, Skeleton, ErrorState } from '../kit';
 import { useSeisinAddress } from '../state/contracts';
 import { useSeisinTx } from '../hooks/useSeisinTx';
 import s from './Reviewer.module.css';
@@ -31,8 +31,8 @@ export function Reviewer() {
     ],
   });
 
-  if (isLoading) return <div className={s.loading}>Loading reviewer evidence…</div>;
-  if (error) return <div className={s.error}>Failed to load: {error.message}</div>;
+  if (isLoading) return <div className={s.loading}><Skeleton lines={5} /></div>;
+  if (error) return <ErrorState title="Connection failed" message="Could not load evidence. Check your network and try again." retry={() => refetch()} />;
 
   const core = data?.[0]?.result as any;
   const config = data?.[1]?.result as any;
@@ -40,7 +40,7 @@ export function Reviewer() {
   const timestamps = data?.[3]?.result as any;
   const fingerprints = data?.[4]?.result as any;
 
-  if (!core || !rawState) return <div className={s.error}>Handover #{id} not found.</div>;
+  if (!core || !rawState) return <ErrorState title="Handover not found" message={`There is no handover with ID ${id}.`} action={{ label: 'Go home', to: '/' }} />;
 
   const state: DealState = DEAL_STATES[Number(rawState.state)] ?? 'None';
   const reason: Reason = REASONS[Number(rawState.reason)] ?? 'None';

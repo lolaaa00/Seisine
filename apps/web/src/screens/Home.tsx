@@ -44,11 +44,15 @@ export function Home() {
         {isConnected ? (
           <>
             <Link to="/new"><Button>Start a handover</Button></Link>
-            <Link to="/mine"><Button variant="secondary">My handovers</Button></Link>
+            <Link to="/mine"><Button variant="secondary">Find my handovers</Button></Link>
           </>
         ) : (
           <p className={s.connectPrompt}>Connect your wallet to begin.</p>
         )}
+      </div>
+
+      <div className={s.sampleLink}>
+        <Link to="/c/0" className={s.sampleAnchor}>See what a certificate looks like</Link>
       </div>
     </div>
   );
