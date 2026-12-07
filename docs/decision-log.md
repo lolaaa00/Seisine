@@ -76,3 +76,10 @@ Decision: Wired all contract actions into UI: fund (with USDC approval), submit,
 Alternatives considered: None; cutting editor before core settlement UX is per §11.4.
 Effect on spec: Editor listed in known limitations §15.2.
 Approval: None needed.
+
+### D-012 · 2026-12-07 · P10 partial: outcome labels, claims ladder tests, banned-word lint, verify-evidence script
+Context: Deadline day. §9.4 requires outcome label mapping and claims ladder truth table. §3.9 requires banned-word lint.
+Decision: Moved outcomeLabel and outcomeSealText into @seisin/core for testability. Added 26 outcome label tests covering every state/reason combination per §9.4. Added banned-word lint (35 tests) scanning all web source files for the 7 banned phrases from §3.9, with exceptions for negated usage ("not been audited", "does not guarantee"). Created tools/verify-evidence.ts for reading deal evidence from on-chain data. Updated Risks page with all 9 mandatory §3.9 disclosures.
+Alternatives considered: None.
+Effect on spec: Implements P10 outcome labels and P12 copy review requirements.
+Approval: None needed.

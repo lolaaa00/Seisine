@@ -8,17 +8,11 @@ import {
   type Reason,
   formatUSDC,
   reasonLabel,
+  outcomeSealText,
 } from '@seisin/core';
 import { DeedPanel, HashChip, StatusChip, Button } from '../kit';
 import { useSeisinAddress } from '../state/contracts';
 import s from './Certificate.module.css';
-
-function outcomeLabel(state: DealState, reason: Reason): string {
-  if (state === 'Settled' && reason === 'BuyerAccepted') return 'FULLY HANDED OVER';
-  if (state === 'Settled' && reason === 'ReviewerReleased') return 'HANDED OVER (REVIEWER RELEASED)';
-  if (state === 'Cancelled') return `CANCELLED — ${reasonLabel(reason)}`;
-  return 'PENDING';
-}
 
 function formatBlockDate(ts: number): string {
   if (!ts) return '—';
@@ -67,7 +61,7 @@ export function Certificate() {
   const feeBps = config?.feeBps ? Number(config.feeBps) : 0;
   const fee = price ? (price * BigInt(feeBps)) / 10000n : 0n;
   const net = price ? price - fee : 0n;
-  const outcome = outcomeLabel(state, reason);
+  const outcome = outcomeSealText(state, reason);
 
   return (
     <div className={s.page}>

@@ -114,6 +114,23 @@ Done:
 - Certificate: enriched per §9.5 — seal with outcome label, parties with receiver, fee/net breakdown, timeline, limitations section, verify-yourself section, print stylesheet
 - Responsive CSS: mobile-first layout at 360px (stacking header, full-width actions, vertical term rows); typography scale reduction below 480px
 
+## 2026-12-07 · Phase P10 — Certificate (partial)
+Done:
+- outcomeLabel and outcomeSealText moved to @seisin/core for unit testability
+- 26 outcome label tests: every DealState × Reason combination mapped per §9.4
+- Banned-word lint: 35 tests scanning all apps/web/src files for 7 forbidden phrases from §3.9
+- Allowed exceptions for negated usage (e.g. "not been audited", "does not guarantee")
+- tools/verify-evidence.ts: reads deal evidence from on-chain, prints structured report
+- 80 Vitest tests total, all passing
+
+## 2026-12-07 · Phase P12 — Copy review (partial)
+Done:
+- Risks page updated with all 9 mandatory §3.9 disclosures:
+  (1) beta/not audited, (2) contract holds USDC, (3) Circle pause/blacklist,
+  (4) OKB gas, (5) public chain history, (6) seller keeps copy,
+  (7) "transferred" = control token, (8) no quality judgment, (9) wrong address = permanent loss
+- Banned-word lint validates no forbidden claims in web source
+
 ## Status summary (2026-12-07, deadline day)
 
 ### Completed
@@ -144,4 +161,6 @@ Done:
 5. Reviewer is chosen by the parties; contract limits decisions but cannot ensure reliability
 6. Product does not prove seller kept no copy, content is lawful, or domain is available
 7. Contract-wallet receivers cannot be attributed a first edit
-8. Items cut under §11.4: Playwright E2E suite, Slither analysis, mainnet deployment evidence, editor (§3.7), name activation, evidence export script
+8. Items cut under §11.4: Playwright E2E suite, Slither analysis, mainnet deployment evidence, editor (§3.7), name activation
+9. Fuzz/invariant tests not run (compilation time + RPC instability)
+10. Mainnet deployment requires owner approval and funded wallets

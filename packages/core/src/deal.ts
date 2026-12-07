@@ -121,6 +121,29 @@ export function isTerminal(state: DealState): boolean {
   return state === 'Settled' || state === 'Cancelled';
 }
 
+export type OutcomeLabel =
+  | 'Fully handed over'
+  | 'Handed over with limitations'
+  | 'Transferred, pending first edit'
+  | 'Not completed';
+
+export function outcomeLabel(state: DealState, reason: Reason): OutcomeLabel {
+  if (state === 'Settled') {
+    if (reason === 'BuyerAccepted') return 'Fully handed over';
+    if (reason === 'ReviewerReleased') return 'Handed over with limitations';
+    return 'Transferred, pending first edit';
+  }
+  if (state === 'Cancelled') return 'Not completed';
+  return 'Transferred, pending first edit';
+}
+
+export function outcomeSealText(state: DealState, reason: Reason): string {
+  if (state === 'Settled' && reason === 'BuyerAccepted') return 'FULLY HANDED OVER';
+  if (state === 'Settled' && reason === 'ReviewerReleased') return 'HANDED OVER (REVIEWER RELEASED)';
+  if (state === 'Cancelled') return `CANCELLED — ${reasonLabel(reason)}`;
+  return 'PENDING';
+}
+
 export function formatUSDC(amount: bigint): string {
   const whole = amount / 1_000_000n;
   const frac = amount % 1_000_000n;

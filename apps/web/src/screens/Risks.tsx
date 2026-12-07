@@ -28,22 +28,31 @@ export function Risks() {
 
       <DeedPanel clause="§ 3" title="Smart contract risks">
         <ul style={{ fontSize: 'var(--text-sm)', lineHeight: 1.8, paddingLeft: 'var(--space-6)' }}>
-          <li>The contract has not been independently audited.</li>
-          <li>A bug in the contract could lock or lose funds.</li>
-          <li>If USDC is globally paused, no payments or refunds can be processed until it unpauses.</li>
-          <li>If a party's address is blacklisted by USDC, their payment will revert. They can change their payout address.</li>
+          <li>Seisin is a beta product and the contract has not been independently audited. A bug in the contract could lock or lose funds.</li>
+          <li>The contract holds your USDC until you accept, the deadline passes, or the Reviewer decides.</li>
+          <li>USDC is issued by Circle, which can block addresses and pause transfers. If that happens, settlement or refunds could be delayed or fail.</li>
+          <li>Transactions need OKB for gas, which you pay.</li>
           <li>X Layer is a relatively new network. Network outages could delay transactions.</li>
         </ul>
       </DeedPanel>
 
-      <DeedPanel clause="§ 4" title="Deal limits">
+      <DeedPanel clause="§ 4" title="Ownership and content">
+        <ul style={{ fontSize: 'var(--text-sm)', lineHeight: 1.8, paddingLeft: 'var(--space-6)' }}>
+          <li>Everything published to the site is public and stays in chain history even if later removed.</li>
+          <li>The seller can keep their own copy of the source and design.</li>
+          <li>"Transferred" means the site's control token is in your wallet, not that nobody else could ever have had access. The certificate states exactly what was checked.</li>
+          <li>A wrong receiving address loses the site permanently.</li>
+        </ul>
+      </DeedPanel>
+
+      <DeedPanel clause="§ 5" title="Deal limits">
         <p style={{ fontSize: 'var(--text-sm)', lineHeight: 1.6 }}>
           During beta, each deal is limited to a maximum price read from the contract.
           This limit may be changed by the contract owner.
         </p>
       </DeedPanel>
 
-      <DeedPanel clause="§ 5" title="Verification limits">
+      <DeedPanel clause="§ 6" title="Verification limits">
         <ul style={{ fontSize: 'var(--text-sm)', lineHeight: 1.8, paddingLeft: 'var(--space-6)' }}>
           <li>Verification checks that files in the container match their recorded hashes. It does not detect malicious JavaScript or tracking code.</li>
           <li>If the registry contract has a bug, the hash data it reports could be wrong.</li>
