@@ -10,7 +10,7 @@ import {
   reasonLabel,
   outcomeSealText,
 } from '@seisin/core';
-import { DeedPanel, HashChip, Button, Seal, Skeleton, useToast } from '../kit';
+import { DeedPanel, HashChip, Button, Seal, Skeleton, useToast, ErrorState } from '../kit';
 import type { SealLevel } from '../kit/Seal';
 import { useSeisinAddress } from '../state/contracts';
 import s from './Certificate.module.css';
@@ -110,7 +110,7 @@ export function Certificate() {
   const fingerprints = data?.[4]?.result as any;
 
   if (!core || !rawState) {
-    return <div className={s.notFound}>Certificate not found.</div>;
+    return <ErrorState title="Certificate not found" message={`There is no certificate for deal ${id}. The handover may still be in progress.`} action={{ label: 'Go home', to: '/' }} />;
   }
 
   const state: DealState = DEAL_STATES[Number(rawState.state)] ?? 'None';

@@ -4,6 +4,7 @@ import { injected } from 'wagmi/connectors';
 import { Button, BetaStrip } from '../kit';
 import { useSeisinAddress } from '../state/contracts';
 import { useNetworkGuard } from '../hooks/useNetworkGuard';
+import { useWalletBalances } from '../hooks/useWalletBalances';
 import s from './Layout.module.css';
 
 export function Layout() {
@@ -12,6 +13,7 @@ export function Layout() {
   const { disconnect } = useDisconnect();
   const seisin = useSeisinAddress();
   const { isWrongNetwork, switchToXLayer } = useNetworkGuard();
+  const { okb, usdc } = useWalletBalances();
 
   return (
     <>
@@ -47,7 +49,9 @@ export function Layout() {
               className={s.connectBtn}
               onClick={() => disconnect()}
             >
-              {address?.slice(0, 6)}…{address?.slice(-4)}
+              <span>{address?.slice(0, 6)}…{address?.slice(-4)}</span>
+              {usdc !== null && <span className={s.balance}>{usdc} USDC</span>}
+              {okb !== null && <span className={s.balance}>{okb} OKB</span>}
             </Button>
           ) : (
             <Button

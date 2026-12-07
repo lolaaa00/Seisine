@@ -10,7 +10,7 @@ import {
   formatUSDC,
   reasonLabel,
 } from '@seisin/core';
-import { StatusChip, DeedPanel, HashChip, Button, TxError, RegisterStrip, Skeleton } from '../kit';
+import { StatusChip, DeedPanel, HashChip, Button, TxError, RegisterStrip, Skeleton, Disclosure, ErrorState } from '../kit';
 import type { RegisterEntry } from '../kit/RegisterStrip';
 import { useSeisinAddress } from '../state/contracts';
 import { useSeisinTx } from '../hooks/useSeisinTx';
@@ -35,6 +35,7 @@ export function HandoverHub() {
   const seisin = useSeisinAddress();
   const [showAddressForm, setShowAddressForm] = useState<'payout' | 'refund' | 'receiver' | null>(null);
   const [addressInput, setAddressInput] = useState('');
+  const [fundDisclosureRead, setFundDisclosureRead] = useState(false);
 
   const { data, isLoading, error, refetch } = useReadContracts({
     contracts: [
@@ -51,7 +52,7 @@ export function HandoverHub() {
   const approval = useUsdcApproval(seisin, price);
 
   if (isLoading) return <div className={s.loading}><Skeleton lines={5} /></div>;
-  if (error) return <div className={s.error}>Failed to load handover: {error.message}</div>;
+  if (error) return <ErrorState title="Connection failed" message="Could not load this handover. Check your network and try again." retry={() => refetch()} action={{ label: 'Go home', to: '/' }} />;
 
   const core = data?.[0]?.result as any;
   const config = data?.[1]?.result as any;
@@ -59,11 +60,12 @@ export function HandoverHub() {
   const timestamps = data?.[3]?.result as any;
   const fingerprints = data?.[4]?.result as any;
 
-  if (!core || !rawState) return <div className={s.error}>Handover #{id} not found.</div>;
+  if (!core || !rawState) return <ErrorState title="Handover not found" message={`There is no handover with ID ${id}. Check the URL or look for it in My handovers.`} action={{ label: 'My handovers', to: '/mine' }} />;
 
   const state: DealState = DEAL_STATES[Number(rawState.state)] ?? 'None';
   const reason: Reason = REASONS[Number(rawState.reason)] ?? 'None';
   const dealPrice = config?.price as bigint;
+  const feeBps = config?.feeBps ? Number(config.feeBps) : 0;
   const isSeller = address?.toLowerCase() === core.seller.toLowerCase();
   const isBuyer = address?.toLowerCase() === core.buyer.toLowerCase();
   const isReviewer = address?.toLowerCase() === core.reviewer.toLowerCase();
@@ -247,6 +249,20 @@ export function HandoverHub() {
       <div className={s.nextAction}>
         <div className={s.nextLabel}>What happens next</div>
         <p className={s.nextText}>{next.text}</p>
+
+        {isBuyer && state === 'Opened' && !fundDisclosureRead && (
+          <Disclosure label="Read before funding" onOpen={() => setFundDisclosureRead(true)}>
+            <div className={s.disclosure}>
+              <p><strong>Price:</strong> {formatUSDC(dealPrice)} USDC</p>
+              {feeBps > 0 && <p><strong>Fee:</strong> {feeBps / 100}% (paid by the seller)</p>}
+              <p><strong>Fund deadline:</strong> {formatDeadline(Number(timestamps.fundBy))}</p>
+              <p><strong>Build deadline:</strong> {formatDeadline(Number(timestamps.submitBy))}</p>
+              <p><strong>Refund:</strong> You receive a full refund if the seller cancels, misses the build deadline, or you decline during review. If the deal settles, there is no refund.</p>
+              <p><strong>Risks:</strong> The contract holds your USDC until the deal concludes. USDC is issued by Circle, which can block addresses and pause transfers. Transactions need OKB for gas. <Link to="/risks">Full risk statement</Link></p>
+            </div>
+          </Disclosure>
+        )}
+
         {tx.phase === 'error' && tx.error && (
           <TxError error={tx.error} onDismiss={tx.reset} />
         )}
@@ -254,7 +270,7 @@ export function HandoverHub() {
           {next.primary && next.link ? (
             <Link to={next.link}><Button>{next.primary}</Button></Link>
           ) : next.primary && next.onPrimary ? (
-            <Button onClick={next.onPrimary} disabled={isBusy}>
+            <Button onClick={next.onPrimary} disabled={isBusy || (isBuyer && state === 'Opened' && !fundDisclosureRead)}>
               {tx.phase === 'pending' ? 'Waiting for wallet…' : tx.phase === 'confirming' ? 'Confirming…' : next.primary}
             </Button>
           ) : null}

@@ -3,6 +3,7 @@ export { Button } from './Button';
 export { DeedPanel } from './DeedPanel';
 export { Disclosure } from './Disclosure';
 export { EmptyState } from './EmptyState';
+export { ErrorState } from './ErrorState';
 export { HashChip } from './HashChip';
 export { RegisterStrip } from './RegisterStrip';
 export { Seal } from './Seal';

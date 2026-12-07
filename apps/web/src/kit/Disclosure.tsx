@@ -6,9 +6,10 @@ interface Props {
   label: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
+  onOpen?: () => void;
 }
 
-export function Disclosure({ label, children, defaultOpen = false }: Props) {
+export function Disclosure({ label, children, defaultOpen = false, onOpen }: Props) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
   const contentId = `disc-${id}`;
@@ -17,7 +18,7 @@ export function Disclosure({ label, children, defaultOpen = false }: Props) {
     <div className={s.disclosure}>
       <button
         className={s.trigger}
-        onClick={() => setOpen(!open)}
+        onClick={() => { const next = !open; setOpen(next); if (next && onOpen) onOpen(); }}
         aria-expanded={open}
         aria-controls={contentId}
       >

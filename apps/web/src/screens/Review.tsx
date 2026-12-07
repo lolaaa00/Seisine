@@ -7,7 +7,7 @@ import {
   type DealState,
   formatUSDC,
 } from '@seisin/core';
-import { StatusChip, DeedPanel, Button, TxError } from '../kit';
+import { StatusChip, DeedPanel, Button, TxError, Skeleton } from '../kit';
 import { useSeisinAddress } from '../state/contracts';
 import { useSeisinTx } from '../hooks/useSeisinTx';
 import s from './Review.module.css';
@@ -20,6 +20,7 @@ export function Review() {
   const navigate = useNavigate();
   const tx = useSeisinTx();
   const [note, setNote] = useState('');
+  const [mobileTab, setMobileTab] = useState<'preview' | 'checks'>('preview');
 
   const { data, isLoading } = useReadContracts({
     contracts: [
@@ -31,7 +32,7 @@ export function Review() {
     ],
   });
 
-  if (isLoading) return <div className={s.loading}>Loading review…</div>;
+  if (isLoading) return <div className={s.loading}><Skeleton lines={5} /></div>;
 
   const core = data?.[0]?.result as any;
   const config = data?.[1]?.result as any;
@@ -81,12 +82,17 @@ export function Review() {
         <StatusChip state={state} />
       </div>
 
+      <div className={s.tabBar}>
+        <button className={`${s.tab} ${mobileTab === 'preview' ? s.tabActive : ''}`} onClick={() => setMobileTab('preview')}>Preview</button>
+        <button className={`${s.tab} ${mobileTab === 'checks' ? s.tabActive : ''}`} onClick={() => setMobileTab('checks')}>Checks</button>
+      </div>
+
       <div className={s.split}>
-        <div className={s.preview}>
+        <div className={`${s.preview} ${mobileTab !== 'preview' ? s.hideOnMobile : ''}`}>
           Site preview will load from the container's files
         </div>
 
-        <div>
+        <div className={mobileTab !== 'checks' ? s.hideOnMobile : ''}>
           <DeedPanel clause="§ 1" title="Checks">
             <div className={s.checks}>
               <div className={s.checkItem}>
