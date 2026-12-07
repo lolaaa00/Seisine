@@ -1,10 +1,11 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAccount, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useAccount } from 'wagmi';
 import { isAddress, getAddress, parseUnits } from 'viem';
 import { SEISIN_ABI } from '@seisin/core';
 import { useSeisinAddress } from '../state/contracts';
-import { Button, DeedPanel } from '../kit';
+import { useSeisinTx } from '../hooks/useSeisinTx';
+import { Button, DeedPanel, TxError } from '../kit';
 import s from './NewHandover.module.css';
 
 const STEPS = ['Site', 'Terms', 'Manifest', 'Pre-flight', 'Open'] as const;
@@ -84,8 +85,7 @@ export function NewHandover() {
     });
   }, []);
 
-  const { writeContract, data: txHash, isPending } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash: txHash });
+  const tx = useSeisinTx();
 
   const exportDraft = () => {
     const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
@@ -123,13 +123,12 @@ export function NewHandover() {
     );
   }
 
-  const handleOpen = () => {
+  const handleOpen = async () => {
     if (!isAddress(draft.buyer) || !isAddress(draft.reviewer) || !isAddress(draft.nft)) return;
     const priceParsed = parseUnits(draft.price, 6);
 
-    writeContract({
+    const result = await tx.execute({
       address: seisin,
-      abi: SEISIN_ABI as any,
       functionName: 'open',
       args: [
         {
@@ -154,6 +153,9 @@ export function NewHandover() {
           : '0x',
       ],
     });
+    if (result?.status === 'success') {
+      localStorage.removeItem('seisin-draft');
+    }
   };
 
   return (
@@ -388,7 +390,7 @@ export function NewHandover() {
 
       {step === 4 && (
         <DeedPanel clause="§ 5" title="Open">
-          {isSuccess ? (
+          {tx.phase === 'success' ? (
             <div>
               <p style={{ color: 'var(--verdigris)', fontWeight: 500, marginBottom: 'var(--space-4)' }}>
                 Handover opened successfully.
@@ -401,8 +403,11 @@ export function NewHandover() {
                 You are about to open this handover on X Layer. This will transfer the
                 Circuit NFT into the contract.
               </p>
-              <Button onClick={handleOpen} disabled={isPending || isConfirming}>
-                {isPending ? 'Waiting for wallet…' : isConfirming ? 'Confirming…' : 'Open handover'}
+              {tx.phase === 'error' && tx.error && (
+                <TxError error={tx.error} onDismiss={tx.reset} />
+              )}
+              <Button onClick={handleOpen} disabled={tx.phase === 'pending' || tx.phase === 'confirming'}>
+                {tx.phase === 'pending' ? 'Waiting for wallet…' : tx.phase === 'confirming' ? 'Confirming…' : 'Open handover'}
               </Button>
             </div>
           )}
@@ -410,7 +415,7 @@ export function NewHandover() {
       )}
 
       <div className={s.nav}>
-        {step > 0 && !isSuccess ? (
+        {step > 0 && tx.phase !== 'success' ? (
           <Button variant="secondary" onClick={() => setStep((s) => s - 1)}>Back</Button>
         ) : (
           <span />

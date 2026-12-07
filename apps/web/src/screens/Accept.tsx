@@ -1,8 +1,9 @@
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useAccount, useReadContracts, useWriteContract, useWaitForTransactionReceipt } from 'wagmi';
+import { useParams, Link } from 'react-router-dom';
+import { useAccount, useReadContracts } from 'wagmi';
 import { SEISIN_ABI, DEAL_STATES, type DealState, formatUSDC } from '@seisin/core';
 import { useSeisinAddress } from '../state/contracts';
-import { Button, DeedPanel, HashChip } from '../kit';
+import { useSeisinTx } from '../hooks/useSeisinTx';
+import { Button, DeedPanel, HashChip, TxError } from '../kit';
 import s from './Accept.module.css';
 
 export function Accept() {
@@ -10,7 +11,7 @@ export function Accept() {
   const dealId = BigInt(id ?? '0');
   const { address } = useAccount();
   const seisin = useSeisinAddress();
-  const navigate = useNavigate();
+  const tx = useSeisinTx();
 
   const { data, isLoading } = useReadContracts({
     contracts: [
@@ -21,9 +22,6 @@ export function Accept() {
     ],
   });
 
-  const { writeContract, data: txHash, isPending } = useWriteContract();
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({ hash: txHash });
-
   if (isLoading) return <div className={s.loading}>Loading…</div>;
 
   const core = data?.[0]?.result as any;
@@ -33,6 +31,9 @@ export function Accept() {
   const state: DealState = rawState ? (DEAL_STATES[Number(rawState.state)] ?? 'None') : 'None';
   const isBuyer = address?.toLowerCase() === core?.buyer?.toLowerCase();
   const price = config?.price as bigint;
+  const feeBps = config?.feeBps ? Number(config.feeBps) : 0;
+  const fee = price ? (price * BigInt(feeBps)) / 10000n : 0n;
+  const net = price ? price - fee : 0n;
 
   if (!isBuyer) {
     return (
@@ -43,14 +44,20 @@ export function Accept() {
     );
   }
 
-  if (isSuccess) {
+  if (tx.phase === 'success') {
     return (
       <div className={s.page}>
         <DeedPanel clause="§ 1" title="Settlement complete">
           <p style={{ color: 'var(--verdigris)', fontWeight: 500, marginBottom: 'var(--space-4)' }}>
             The site has been transferred to your wallet and the seller has been paid.
           </p>
-          <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
+          {tx.hash && (
+            <div className={s.row}>
+              <span className={s.label}>Transaction</span>
+              <HashChip value={tx.hash} />
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 'var(--space-3)', marginTop: 'var(--space-4)' }}>
             <Link to={`/c/${id}`}><Button>View certificate</Button></Link>
             <Link to={`/h/${id}`}><Button variant="secondary">Back to handover</Button></Link>
           </div>
@@ -59,15 +66,18 @@ export function Accept() {
     );
   }
 
-  const handleAccept = () => {
+  const phase = tx.phase as string;
+
+  const handleAccept = async () => {
     if (!fingerprints?.submitted) return;
-    writeContract({
+    await tx.execute({
       address: seisin,
-      abi: SEISIN_ABI as any,
       functionName: 'accept',
       args: [dealId, fingerprints.submitted],
     });
   };
+
+  const isBusy = phase === 'pending' || phase === 'confirming';
 
   return (
     <div className={s.page}>
@@ -90,35 +100,61 @@ export function Accept() {
           <span className={s.label}>You pay</span>
           <span>{formatUSDC(price ?? 0n)} USDC</span>
         </div>
+        <div className={s.row}>
+          <span className={s.label}>Seller receives</span>
+          <span>{formatUSDC(net)} USDC</span>
+        </div>
+        {fee > 0n && (
+          <div className={s.row}>
+            <span className={s.label}>Fee</span>
+            <span>{formatUSDC(fee)} USDC ({feeBps / 100}%)</span>
+          </div>
+        )}
         <p className={s.irreversible}>
           This cannot be undone. <Link to="/risks">Risks</Link>
         </p>
 
         <div className={s.progress}>
-          <div className={s.progressStep}>
-            <span className={isPending || isConfirming ? s.stepActive : ''}>
-              {isPending ? '●' : isConfirming ? '◐' : '○'}
-            </span>
-            <span>Checking the site is unchanged…</span>
-          </div>
-          <div className={s.progressStep}>
-            <span>○</span>
-            <span>Moving the site to your wallet…</span>
-          </div>
-          <div className={s.progressStep}>
-            <span>○</span>
-            <span>Paying the seller…</span>
-          </div>
-          <div className={s.progressStep}>
-            <span>○</span>
-            <span>Recording the handover…</span>
-          </div>
+          <ProgressLine
+            label="Checking the site is unchanged…"
+            active={phase === 'pending'}
+            done={phase === 'confirming' || phase === 'success'}
+          />
+          <ProgressLine
+            label="Moving the site to your wallet…"
+            active={phase === 'confirming'}
+            done={phase === 'success'}
+          />
+          <ProgressLine
+            label="Paying the seller…"
+            active={phase === 'confirming'}
+            done={phase === 'success'}
+          />
+          <ProgressLine
+            label="Done: this site is yours."
+            active={false}
+            done={phase === 'success'}
+          />
         </div>
 
-        <Button onClick={handleAccept} disabled={isPending || isConfirming || state !== 'Submitted'}>
-          {isPending ? 'Waiting for wallet…' : isConfirming ? 'Settling…' : 'Confirm in wallet'}
+        {phase === 'error' && tx.error && (
+          <TxError error={tx.error} onDismiss={tx.reset} />
+        )}
+
+        <Button onClick={handleAccept} disabled={isBusy || state !== 'Submitted'}>
+          {phase === 'pending' ? 'Waiting for wallet…' : phase === 'confirming' ? 'Settling…' : 'Confirm in wallet'}
         </Button>
       </DeedPanel>
+    </div>
+  );
+}
+
+function ProgressLine({ label, active, done }: { label: string; active: boolean; done: boolean }) {
+  const icon = done ? '●' : active ? '◐' : '○';
+  return (
+    <div className={`${s.progressStep} ${done ? s.stepDone : ''} ${active ? s.stepActive : ''}`}>
+      <span>{icon}</span>
+      <span>{label}</span>
     </div>
   );
 }

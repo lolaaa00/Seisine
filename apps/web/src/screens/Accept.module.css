@@ -63,6 +63,10 @@
   color: var(--verdigris);
 }
 
+.stepDone {
+  color: var(--ink);
+}
+
 .loading {
   text-align: center;
   padding: var(--space-12) 0;

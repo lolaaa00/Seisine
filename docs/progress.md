@@ -106,6 +106,14 @@ Done:
 - docs/blockers.md: 8 blockers documented (RPC-dependent tests, mainnet deployment, Playwright, Slither)
 - docs/decision-log.md: D-008 through D-010 added
 
+## 2026-12-07 · Phase P8 — Wallet and settlement integration (partial)
+Done:
+- Review screen: wired requestChanges, decline, openDispute via useSeisinTx; note field with 1000-byte limit; round counter display
+- Accept screen: upgraded to useSeisinTx for error decoding; added fee/net breakdown; 4-line progress driven by tx phase
+- HandoverHub: added expire action for all expired states; seller openDispute after review deadline; reviewer resolve (release/refund); address setters (payout, refund, receiver) with inline form; refetch after success
+- Certificate: enriched per §9.5 — seal with outcome label, parties with receiver, fee/net breakdown, timeline, limitations section, verify-yourself section, print stylesheet
+- Responsive CSS: mobile-first layout at 360px (stacking header, full-width actions, vertical term rows); typography scale reduction below 480px
+
 ## Status summary (2026-12-07, deadline day)
 
 ### Completed

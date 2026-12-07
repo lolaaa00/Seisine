@@ -1,0 +1,133 @@
+.page {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.seal {
+  text-align: center;
+  margin-bottom: var(--space-8);
+  padding: var(--space-6) 0;
+  border-bottom: 2px solid var(--rule);
+}
+
+.sealIcon {
+  font-size: 2.5rem;
+  margin-bottom: var(--space-2);
+}
+
+.sealTitle {
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sealNumber {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  margin-top: var(--space-1);
+}
+
+.outcome {
+  margin-top: var(--space-4);
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.outcome[data-state='settled'] {
+  color: var(--verdigris);
+}
+
+.outcome[data-state='cancelled'] {
+  color: var(--wax);
+}
+
+.outcome[data-state='pending'] {
+  color: var(--ochre);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-sm);
+  gap: var(--space-3);
+}
+
+.rowLabel {
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+.limitations {
+  list-style: disc;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: 1.7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.verifySection {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.verifyActions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.footer {
+  text-align: center;
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.loading {
+  text-align: center;
+  padding: var(--space-12) 0;
+  color: var(--ink-soft);
+}
+
+.notFound {
+  color: var(--wax);
+  padding: var(--space-6);
+}
+
+@media print {
+  .page {
+    max-width: none;
+    color: #000;
+  }
+
+  .verifyActions {
+    display: none;
+  }
+
+  .seal {
+    border-bottom-color: #000;
+  }
+
+  .outcome[data-state='settled'] {
+    color: #000;
+  }
+}

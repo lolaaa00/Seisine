@@ -99,6 +99,43 @@
   margin-top: var(--space-4);
 }
 
+.noteSection {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.noteLabel {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  margin-bottom: var(--space-2);
+}
+
+.noteInput {
+  width: 100%;
+  padding: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  background: var(--paper-raised);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  resize: vertical;
+}
+
+.noteInput:focus {
+  outline: 2px solid var(--verdigris);
+  outline-offset: 1px;
+}
+
+.noteCount {
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  margin-top: var(--space-1);
+  text-align: right;
+}
+
 .loading {
   text-align: center;
   padding: var(--space-12) 0;

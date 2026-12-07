@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useAccount, useReadContracts } from 'wagmi';
 import {
@@ -31,8 +32,10 @@ export function HandoverHub() {
   const dealId = BigInt(id ?? '0');
   const { address } = useAccount();
   const seisin = useSeisinAddress();
+  const [showAddressForm, setShowAddressForm] = useState<'payout' | 'refund' | 'receiver' | null>(null);
+  const [addressInput, setAddressInput] = useState('');
 
-  const { data, isLoading, error } = useReadContracts({
+  const { data, isLoading, error, refetch } = useReadContracts({
     contracts: [
       { address: seisin, abi: SEISIN_ABI as any, functionName: 'getDealCore', args: [dealId] },
       { address: seisin, abi: SEISIN_ABI as any, functionName: 'getDealConfig', args: [dealId] },
@@ -63,39 +66,95 @@ export function HandoverHub() {
   const isSeller = address?.toLowerCase() === core.seller.toLowerCase();
   const isBuyer = address?.toLowerCase() === core.buyer.toLowerCase();
   const isReviewer = address?.toLowerCase() === core.reviewer.toLowerCase();
+  const isTerminal = state === 'Settled' || state === 'Cancelled';
 
   const handleFund = async () => {
     if (approval.needsApproval) {
       approval.approve();
       return;
     }
-    await tx.execute({ address: seisin, functionName: 'fund', args: [dealId] });
+    const result = await tx.execute({ address: seisin, functionName: 'fund', args: [dealId] });
+    if (result?.status === 'success') refetch();
   };
 
   const handleSubmit = async () => {
-    await tx.execute({ address: seisin, functionName: 'submit', args: [dealId, '0x'] });
+    const result = await tx.execute({ address: seisin, functionName: 'submit', args: [dealId, '0x'] });
+    if (result?.status === 'success') refetch();
   };
 
   const handleCancel = async () => {
-    await tx.execute({ address: seisin, functionName: 'cancel', args: [dealId] });
+    const result = await tx.execute({ address: seisin, functionName: 'cancel', args: [dealId] });
+    if (result?.status === 'success') refetch();
   };
 
-  function getNextAction(): { text: string; primary?: string; onPrimary?: () => void; secondary?: { label: string; onClick: () => void }[]; link?: string } {
+  const handleExpire = async () => {
+    const result = await tx.execute({ address: seisin, functionName: 'expire', args: [dealId] });
+    if (result?.status === 'success') refetch();
+  };
+
+  const handleOpenDispute = async () => {
+    const result = await tx.execute({ address: seisin, functionName: 'openDispute', args: [dealId, '0x'] });
+    if (result?.status === 'success') refetch();
+  };
+
+  const handleResolve = async (release: boolean) => {
+    const result = await tx.execute({ address: seisin, functionName: 'resolve', args: [dealId, release] });
+    if (result?.status === 'success') refetch();
+  };
+
+  const handleSetAddress = async () => {
+    if (!addressInput || !/^0x[0-9a-fA-F]{40}$/.test(addressInput)) return;
+    const fnMap = { payout: 'setSellerPayout', refund: 'setBuyerRefund', receiver: 'setBuyerReceiver' } as const;
+    const fn = fnMap[showAddressForm!];
+    const result = await tx.execute({ address: seisin, functionName: fn, args: [dealId, addressInput as `0x${string}`] });
+    if (result?.status === 'success') {
+      setShowAddressForm(null);
+      setAddressInput('');
+      refetch();
+    }
+  };
+
+  const now = Math.floor(Date.now() / 1000);
+
+  function getNextAction(): {
+    text: string;
+    primary?: string;
+    onPrimary?: () => void;
+    secondary?: { label: string; onClick: () => void }[];
+    link?: string;
+  } {
     const fundBy = formatDeadline(Number(timestamps.fundBy));
     const submitBy = formatDeadline(Number(timestamps.submitBy));
     const reviewBy = formatDeadline(Number(timestamps.reviewBy));
+    const disputeBy = timestamps.disputeBy ? formatDeadline(Number(timestamps.disputeBy)) : '—';
 
     switch (state) {
-      case 'Opened':
+      case 'Opened': {
+        const expired = timestamps.fundBy && now > Number(timestamps.fundBy);
+        if (expired) {
+          return { text: `Funding deadline passed on ${fundBy}.`, primary: 'Expire this deal', onPrimary: handleExpire };
+        }
         if (isBuyer) {
           const label = approval.needsApproval
-            ? `Approve USDC`
+            ? 'Approve USDC'
             : `Fund ${formatUSDC(dealPrice)} USDC`;
-          return { text: `Fund ${formatUSDC(dealPrice)} USDC to begin the handover. The seller then has until ${submitBy} to submit the site.`, primary: label, onPrimary: handleFund };
+          return {
+            text: `Fund ${formatUSDC(dealPrice)} USDC to begin the handover. The seller then has until ${submitBy} to submit the site.`,
+            primary: label,
+            onPrimary: handleFund,
+          };
         }
-        if (isSeller) return { text: `Waiting for buyer to fund by ${fundBy}.`, secondary: [{ label: 'Cancel', onClick: handleCancel }] };
+        if (isSeller) return {
+          text: `Waiting for buyer to fund by ${fundBy}.`,
+          secondary: [{ label: 'Cancel', onClick: handleCancel }],
+        };
         return { text: `Awaiting buyer funding by ${fundBy}.` };
-      case 'Funded':
+      }
+      case 'Funded': {
+        const expired = timestamps.submitBy && now > Number(timestamps.submitBy);
+        if (expired && isBuyer) {
+          return { text: `Submit deadline passed on ${submitBy}.`, primary: 'Expire (get refund)', onPrimary: handleExpire };
+        }
         if (isSeller) return {
           text: `Submit the site for review by ${submitBy}.`,
           primary: 'Submit for review',
@@ -104,7 +163,12 @@ export function HandoverHub() {
         };
         if (isBuyer) return { text: `Seller is finishing your site. Refund possible after ${submitBy}.` };
         return { text: `Seller submitting by ${submitBy}.` };
-      case 'Submitted':
+      }
+      case 'Submitted': {
+        const expired = timestamps.reviewBy && now > Number(timestamps.reviewBy);
+        if (expired && isSeller) {
+          return { text: `Review deadline passed on ${reviewBy}.`, primary: 'Open dispute', onPrimary: handleOpenDispute };
+        }
         if (isBuyer) return {
           text: `Review the site by ${reviewBy}. Check that the files match and the site works.`,
           primary: 'Review the site',
@@ -112,13 +176,29 @@ export function HandoverHub() {
         };
         if (isSeller) return { text: `Buyer is reviewing until ${reviewBy}.` };
         return { text: `Under review until ${reviewBy}.` };
-      case 'Correcting':
+      }
+      case 'Correcting': {
+        const expired = timestamps.submitBy && now > Number(timestamps.submitBy);
+        if (expired && isBuyer) {
+          return { text: 'Correction deadline passed.', primary: 'Expire (get refund)', onPrimary: handleExpire };
+        }
         if (isSeller) return { text: 'Fix the flagged items and submit again.', primary: 'Submit again', onPrimary: handleSubmit };
         if (isBuyer) return { text: 'Seller is correcting. Refund if not resubmitted in time.' };
         return { text: 'Seller is correcting.' };
-      case 'Disputed':
-        if (isReviewer) return { text: 'Review the evidence and make a decision.', primary: 'Open evidence', link: `/r/${id}` };
-        return { text: 'With the Reviewer.' };
+      }
+      case 'Disputed': {
+        const expired = timestamps.disputeBy && now > Number(timestamps.disputeBy);
+        if (expired) {
+          return { text: `Dispute deadline passed on ${disputeBy}.`, primary: 'Expire this dispute', onPrimary: handleExpire };
+        }
+        if (isReviewer) return {
+          text: `Review the evidence and make a decision by ${disputeBy}.`,
+          primary: 'Release to seller',
+          onPrimary: () => handleResolve(true),
+          secondary: [{ label: 'Return to buyer', onClick: () => handleResolve(false) }],
+        };
+        return { text: `With the Reviewer until ${disputeBy}.` };
+      }
       case 'Settled':
         return { text: `Settled. ${reasonLabel(reason)}.`, link: `/c/${id}` };
       case 'Cancelled':
@@ -197,13 +277,59 @@ export function HandoverHub() {
           </div>
           <div className={s.termRow}>
             <span className={s.termLabel}>Seller payout</span>
-            <HashChip value={config.sellerPayout} />
+            <span className={s.addressRow}>
+              <HashChip value={config.sellerPayout} />
+              {isSeller && !isTerminal && (
+                <button className={s.changeBtn} onClick={() => { setShowAddressForm('payout'); setAddressInput(config.sellerPayout); }}>
+                  Change
+                </button>
+              )}
+            </span>
           </div>
           <div className={s.termRow}>
             <span className={s.termLabel}>Buyer refund</span>
-            <HashChip value={config.buyerRefund} />
+            <span className={s.addressRow}>
+              <HashChip value={config.buyerRefund} />
+              {isBuyer && !isTerminal && (
+                <button className={s.changeBtn} onClick={() => { setShowAddressForm('refund'); setAddressInput(config.buyerRefund); }}>
+                  Change
+                </button>
+              )}
+            </span>
+          </div>
+          <div className={s.termRow}>
+            <span className={s.termLabel}>Buyer receiver</span>
+            <span className={s.addressRow}>
+              <HashChip value={config.buyerReceiver} />
+              {isBuyer && !isTerminal && (
+                <button className={s.changeBtn} onClick={() => { setShowAddressForm('receiver'); setAddressInput(config.buyerReceiver); }}>
+                  Change
+                </button>
+              )}
+            </span>
           </div>
         </DeedPanel>
+
+        {showAddressForm && (
+          <DeedPanel clause="" title={`Change ${showAddressForm} address`}>
+            <div className={s.addressForm}>
+              <input
+                className={s.addressInput}
+                type="text"
+                value={addressInput}
+                onChange={(e) => setAddressInput(e.target.value)}
+                placeholder="0x…"
+                spellCheck={false}
+              />
+              <div className={s.addressActions}>
+                <Button onClick={handleSetAddress} disabled={isBusy || !/^0x[0-9a-fA-F]{40}$/.test(addressInput)}>
+                  {isBusy ? 'Processing…' : 'Save'}
+                </Button>
+                <Button variant="secondary" onClick={() => setShowAddressForm(null)}>Cancel</Button>
+              </div>
+            </div>
+          </DeedPanel>
+        )}
 
         <DeedPanel clause="§ 2" title="Register">
           <div className={s.register}>

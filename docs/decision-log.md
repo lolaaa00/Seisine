@@ -69,3 +69,10 @@ Decision: `contracts/script/Deploy.s.sol` created with all constructor parameter
 Alternatives considered: None; approval gate is mandatory.
 Effect on spec: None; follows §14.1.
 Approval: Required before execution.
+
+### D-011 · 2026-12-07 · P8 partial: wired all tx actions except editor
+Context: Deadline day. §11.4 cut order removes editor and name activation first.
+Decision: Wired all contract actions into UI: fund (with USDC approval), submit, cancel, expire, requestChanges, decline, openDispute, resolve (release/refund), payout/refund/receiver address setters. Editor (§3.7) deferred per §11.4 cut #1. Certificate enriched with fee breakdown, timeline, limitations, and print stylesheet per §9.5.
+Alternatives considered: None; cutting editor before core settlement UX is per §11.4.
+Effect on spec: Editor listed in known limitations §15.2.
+Approval: None needed.
