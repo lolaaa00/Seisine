@@ -181,13 +181,19 @@ export function HandoverHub() {
         return { text: `Under review until ${reviewBy}.` };
       }
       case 'Correcting': {
+        const correctionBy = formatDeadline(Number(timestamps.submitBy));
         const expired = timestamps.submitBy && now > Number(timestamps.submitBy);
         if (expired && isBuyer) {
-          return { text: 'Correction deadline passed.', primary: 'Expire (get refund)', onPrimary: handleExpire };
+          return { text: `Correction deadline passed on ${correctionBy}.`, primary: 'Expire (get refund)', onPrimary: handleExpire };
         }
-        if (isSeller) return { text: 'Fix the flagged items and submit again.', primary: 'Submit again', onPrimary: handleSubmit };
-        if (isBuyer) return { text: 'Seller is correcting. Refund if not resubmitted in time.' };
-        return { text: 'Seller is correcting.' };
+        if (isSeller) return {
+          text: `Fix the flagged items and submit again by ${correctionBy}.`,
+          primary: 'Submit again',
+          onPrimary: handleSubmit,
+          secondary: [{ label: 'Cancel', onClick: handleCancel }],
+        };
+        if (isBuyer) return { text: `Seller is correcting. Refund if not resubmitted by ${correctionBy}.` };
+        return { text: `Seller is correcting until ${correctionBy}.` };
       }
       case 'Disputed': {
         const expired = timestamps.disputeBy && now > Number(timestamps.disputeBy);
@@ -201,8 +207,13 @@ export function HandoverHub() {
         };
         return { text: `With the Reviewer until ${disputeBy}.` };
       }
-      case 'Settled':
+      case 'Settled': {
+        const fee = dealPrice ? (dealPrice * BigInt(feeBps)) / 10000n : 0n;
+        const net = dealPrice ? dealPrice - fee : 0n;
+        if (isSeller) return { text: `Settled. Seller received ${formatUSDC(net)} USDC${fee > 0n ? ` (fee: ${formatUSDC(fee)} USDC)` : ''}. ${reasonLabel(reason)}.`, link: `/c/${id}` };
+        if (isBuyer) return { text: `Settled. The site is in your wallet. ${reasonLabel(reason)}.`, link: `/c/${id}` };
         return { text: `Settled. ${reasonLabel(reason)}.`, link: `/c/${id}` };
+      }
       case 'Cancelled':
         return { text: `Cancelled. ${reasonLabel(reason)}.` };
       default:
