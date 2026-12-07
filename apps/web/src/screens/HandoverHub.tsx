@@ -139,7 +139,7 @@ export function HandoverHub() {
             ? 'Approve USDC'
             : `Fund ${formatUSDC(dealPrice)} USDC`;
           return {
-            text: `Fund ${formatUSDC(dealPrice)} USDC to begin the handover. The seller then has until ${submitBy} to submit the site.`,
+            text: `Fund ${formatUSDC(dealPrice)} USDC to begin the handover. The contract holds your USDC until you accept, the deadline passes, or the Reviewer decides. USDC is issued by Circle, which can block addresses and pause transfers. Transactions need OKB for gas. See the Risks page for full details.`,
             primary: label,
             onPrimary: handleFund,
           };
@@ -156,7 +156,7 @@ export function HandoverHub() {
           return { text: `Submit deadline passed on ${submitBy}.`, primary: 'Expire (get refund)', onPrimary: handleExpire };
         }
         if (isSeller) return {
-          text: `Submit the site for review by ${submitBy}.`,
+          text: `Submit the site for review by ${submitBy}. The site will be locked in the contract while under review. Corrections require the buyer's request.`,
           primary: 'Submit for review',
           onPrimary: handleSubmit,
           secondary: [{ label: 'Cancel', onClick: handleCancel }],

@@ -110,6 +110,10 @@ export function Accept() {
             <span>{formatUSDC(fee)} USDC ({feeBps / 100}%)</span>
           </div>
         )}
+        <p className={s.warning} style={{ marginTop: 'var(--space-3)' }}>
+          USDC is issued by Circle, which can block addresses and pause transfers.
+          If that happens, settlement could be delayed or fail.
+        </p>
         <p className={s.irreversible}>
           This cannot be undone. <Link to="/risks">Risks</Link>
         </p>
