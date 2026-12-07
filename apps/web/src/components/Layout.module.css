@@ -1,3 +1,26 @@
+.networkGuard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--wax);
+  color: var(--paper-raised);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.switchBtn {
+  color: var(--paper-raised);
+  text-decoration: underline;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+.switchBtn:hover {
+  opacity: 0.8;
+}
+
 .header {
   display: flex;
   align-items: center;

@@ -1,10 +1,17 @@
 import { useCallback, useState } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check, ExternalLink } from 'lucide-react';
 import s from './HashChip.module.css';
 
 interface Props {
   value: string;
   truncate?: number;
+}
+
+function explorerUrl(value: string): string | null {
+  if (!value || !value.startsWith('0x')) return null;
+  if (value.length === 42) return `https://www.oklink.com/xlayer/address/${value}`;
+  if (value.length === 66) return `https://www.oklink.com/xlayer/tx/${value}`;
+  return null;
 }
 
 export function HashChip({ value, truncate = 6 }: Props) {
@@ -13,6 +20,7 @@ export function HashChip({ value, truncate = 6 }: Props) {
     value.length > truncate * 2 + 2
       ? `${value.slice(0, truncate + 2)}…${value.slice(-truncate)}`
       : value;
+  const url = explorerUrl(value);
 
   const copy = useCallback(() => {
     navigator.clipboard.writeText(value);
@@ -26,6 +34,17 @@ export function HashChip({ value, truncate = 6 }: Props) {
       <button className={s.copy} onClick={copy} aria-label="Copy">
         {copied ? <Check size={14} /> : <Copy size={14} />}
       </button>
+      {url && (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={s.explorer}
+          aria-label="View on explorer"
+        >
+          <ExternalLink size={12} />
+        </a>
+      )}
     </span>
   );
 }

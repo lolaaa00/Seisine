@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAccount, useReadContracts } from 'wagmi';
 import { SEISIN_ABI, type DealState, DEAL_STATES } from '@seisin/core';
-import { StatusChip, Button } from '../kit';
+import { StatusChip, Button, EmptyState } from '../kit';
 import { useSeisinAddress } from '../state/contracts';
 import s from './Mine.module.css';
 
@@ -91,14 +91,11 @@ export function Mine() {
       </div>
 
       {count === 0 ? (
-        <div className={s.empty}>
-          <p>No handovers as {role}.</p>
+        <EmptyState message={`No handovers as ${role}.`}>
           {role === 'seller' && (
-            <Link to="/new" style={{ marginTop: 'var(--space-4)', display: 'inline-block' }}>
-              <Button>Start a handover</Button>
-            </Link>
+            <Link to="/new"><Button>Start a handover</Button></Link>
           )}
-        </div>
+        </EmptyState>
       ) : (
         <div className={s.list}>
           {ids

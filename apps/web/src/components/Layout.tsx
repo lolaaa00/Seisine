@@ -3,6 +3,7 @@ import { useAccount, useConnect, useDisconnect } from 'wagmi';
 import { injected } from 'wagmi/connectors';
 import { Button, BetaStrip } from '../kit';
 import { useSeisinAddress } from '../state/contracts';
+import { useNetworkGuard } from '../hooks/useNetworkGuard';
 import s from './Layout.module.css';
 
 export function Layout() {
@@ -10,10 +11,19 @@ export function Layout() {
   const { connect } = useConnect();
   const { disconnect } = useDisconnect();
   const seisin = useSeisinAddress();
+  const { isWrongNetwork, switchToXLayer } = useNetworkGuard();
 
   return (
     <>
       <BetaStrip cap="25" />
+      {isWrongNetwork && (
+        <div className={s.networkGuard} role="alert">
+          <span>Wrong network.</span>
+          <button className={s.switchBtn} onClick={switchToXLayer}>
+            Switch to X Layer
+          </button>
+        </div>
+      )}
       <header className={s.header}>
         <div>
           <Link to="/" className={s.logo}>

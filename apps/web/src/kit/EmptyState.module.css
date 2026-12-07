@@ -1,0 +1,15 @@
+.empty {
+  text-align: center;
+  padding: var(--space-12) var(--space-4);
+}
+
+.message {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-4);
+}
+
+.action {
+  display: inline-flex;
+  gap: var(--space-3);
+}

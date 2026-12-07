@@ -1,0 +1,38 @@
+import { useState, useId } from 'react';
+import { ChevronDown } from 'lucide-react';
+import s from './Disclosure.module.css';
+
+interface Props {
+  label: string;
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+}
+
+export function Disclosure({ label, children, defaultOpen = false }: Props) {
+  const [open, setOpen] = useState(defaultOpen);
+  const id = useId();
+  const contentId = `disc-${id}`;
+
+  return (
+    <div className={s.disclosure}>
+      <button
+        className={s.trigger}
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls={contentId}
+      >
+        <span>{label}</span>
+        <ChevronDown size={16} className={`${s.icon} ${open ? s.iconOpen : ''}`} />
+      </button>
+      <div
+        id={contentId}
+        className={`${s.content} ${open ? s.contentOpen : ''}`}
+        role="region"
+        aria-labelledby={undefined}
+        hidden={!open}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}

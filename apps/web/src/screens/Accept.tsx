@@ -3,7 +3,8 @@ import { useAccount, useReadContracts } from 'wagmi';
 import { SEISIN_ABI, DEAL_STATES, type DealState, formatUSDC } from '@seisin/core';
 import { useSeisinAddress } from '../state/contracts';
 import { useSeisinTx } from '../hooks/useSeisinTx';
-import { Button, DeedPanel, HashChip, TxError } from '../kit';
+import { Button, DeedPanel, HashChip, TxError, TxProgress } from '../kit';
+import type { TxStep } from '../kit/TxProgress';
 import s from './Accept.module.css';
 
 export function Accept() {
@@ -118,28 +119,12 @@ export function Accept() {
           This cannot be undone. <Link to="/risks">Risks</Link>
         </p>
 
-        <div className={s.progress}>
-          <ProgressLine
-            label="Checking the site is unchanged…"
-            active={phase === 'pending'}
-            done={phase === 'confirming' || phase === 'success'}
-          />
-          <ProgressLine
-            label="Moving the site to your wallet…"
-            active={phase === 'confirming'}
-            done={phase === 'success'}
-          />
-          <ProgressLine
-            label="Paying the seller…"
-            active={phase === 'confirming'}
-            done={phase === 'success'}
-          />
-          <ProgressLine
-            label="Done: this site is yours."
-            active={false}
-            done={phase === 'success'}
-          />
-        </div>
+        <TxProgress steps={[
+          { label: 'Checking the site is unchanged…', status: phase === 'pending' ? 'active' : (phase === 'confirming' || phase === 'success') ? 'done' : 'pending' },
+          { label: 'Moving the site to your wallet…', status: phase === 'confirming' ? 'active' : phase === 'success' ? 'done' : 'pending' },
+          { label: 'Paying the seller…', status: phase === 'confirming' ? 'active' : phase === 'success' ? 'done' : 'pending' },
+          { label: 'Done: this site is yours.', status: phase === 'success' ? 'done' : 'pending' },
+        ] as TxStep[]} />
 
         {phase === 'error' && tx.error && (
           <TxError error={tx.error} onDismiss={tx.reset} />
@@ -153,12 +138,3 @@ export function Accept() {
   );
 }
 
-function ProgressLine({ label, active, done }: { label: string; active: boolean; done: boolean }) {
-  const icon = done ? '●' : active ? '◐' : '○';
-  return (
-    <div className={`${s.progressStep} ${done ? s.stepDone : ''} ${active ? s.stepActive : ''}`}>
-      <span>{icon}</span>
-      <span>{label}</span>
-    </div>
-  );
-}

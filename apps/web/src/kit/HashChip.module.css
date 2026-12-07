@@ -26,3 +26,15 @@
 .copy:hover {
   opacity: 1;
 }
+
+.explorer {
+  flex-shrink: 0;
+  padding: 2px;
+  opacity: 0.4;
+  color: var(--ink-soft);
+}
+
+.explorer:hover {
+  opacity: 1;
+  color: var(--ink);
+}
