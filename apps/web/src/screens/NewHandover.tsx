@@ -5,7 +5,7 @@ import { isAddress, getAddress, parseUnits } from 'viem';
 import { SEISIN_ABI } from '@seisin/core';
 import { useSeisinAddress } from '../state/contracts';
 import { useSeisinTx } from '../hooks/useSeisinTx';
-import { Button, DeedPanel, TxError } from '../kit';
+import { Button, DeedPanel, EmptyState, TxError } from '../kit';
 import s from './NewHandover.module.css';
 
 const STEPS = ['Site', 'Terms', 'Manifest', 'Pre-flight', 'Open'] as const;
@@ -128,7 +128,7 @@ export function NewHandover() {
     return (
       <div className={s.page}>
         <h1 className={s.title}>Start a handover</h1>
-        <p>Connect your wallet to begin.</p>
+        <EmptyState message="Connect your wallet to begin. You will be the seller: the one who currently holds the site's Circuit NFT." />
       </div>
     );
   }
@@ -230,6 +230,9 @@ export function NewHandover() {
             {draft.buyer && !isAddress(draft.buyer) && (
               <span className={s.error}>Not a valid address</span>
             )}
+            {draft.buyer && isAddress(draft.buyer) && draft.buyer.toLowerCase() === address?.toLowerCase() && (
+              <span className={s.error}>Buyer cannot be the same as seller</span>
+            )}
           </div>
           <div className={s.fieldGroup}>
             <label className={s.label}>Reviewer's wallet address</label>
@@ -240,6 +243,12 @@ export function NewHandover() {
               onChange={(e) => set('reviewer', e.target.value)}
             />
             <span className={s.hint}>The Reviewer decides disputes. Both parties must agree on them before continuing.</span>
+            {draft.reviewer && !isAddress(draft.reviewer) && (
+              <span className={s.error}>Not a valid address</span>
+            )}
+            {draft.reviewer && isAddress(draft.reviewer) && draft.buyer && isAddress(draft.buyer) && draft.reviewer.toLowerCase() === draft.buyer.toLowerCase() && (
+              <span className={s.error}>Reviewer cannot be the same as buyer</span>
+            )}
           </div>
           <div className={s.fieldGroup}>
             <label className={s.label}>Price</label>
