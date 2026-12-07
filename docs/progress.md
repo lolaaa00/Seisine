@@ -143,6 +143,17 @@ Done:
 - Accessibility: aria-live on TxError, role="alert", nav aria-label, footer role="contentinfo", Seal aria-label
 - 88 Vitest tests passing; production build 751 KB / 230 KB gzip
 
+## 2026-12-07 · Phase P12 — Final polish
+Done:
+- Toast component: provider + useToast hook, auto-dismiss after 2s, respects prefers-reduced-motion
+- Certificate: "Copy link" button now shows toast feedback
+- NewHandover wizard: step validation (addresses, price) prevents advancing with invalid data
+- NewHandover wizard: inline error messages on NFT address field
+- Certificate print stylesheet: full print-friendly styling (black text, hidden action buttons)
+- @types/node added to core package (lint fix for node:fs imports in tests)
+- 100 Vitest tests passing; production build 758 KB / 232 KB gzip
+- All lint checks pass (tsc --noEmit in both core and web)
+
 ## Status summary (2026-12-07, deadline day)
 
 ### Completed
@@ -151,9 +162,12 @@ Done:
 - P2: Architecture decisions (D-001 through D-010)
 - P3: Settlement contract (Seisin.sol, 718 lines, full lifecycle)
 - P4: Unit tests (61 tests, 12 suites, all passing)
-- P5: Core TypeScript library (types, fingerprint, manifest, deal, abi, errors; 19 Vitest tests)
-- P6: Frontend foundation (all §3.2 routes, kit components, wagmi integration, CSS per §3.4)
+- P5: Core TypeScript library (types, fingerprint, manifest, deal, abi, errors; 100 Vitest tests)
+- P6: Frontend foundation (all §3.2 routes, 13 kit components, wagmi integration, CSS per §3.4)
 - P7: Transaction orchestration (error catalogue, tx hooks, USDC approval, error display)
+- P8: Wallet integration (all actions wired: fund, submit, accept, cancel, expire, dispute, resolve, address setters)
+- P10: Certificate (outcome labels, evidence export, seal, verification steps)
+- P12: Visual refinement (BetaStrip, Seal, RegisterStrip, Toast, Skeleton, Disclosure, print stylesheet)
 - Deploy script ready
 - Demo site ready
 

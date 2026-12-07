@@ -8,5 +8,6 @@ export { RegisterStrip } from './RegisterStrip';
 export { Seal } from './Seal';
 export { Skeleton } from './Skeleton';
 export { StatusChip } from './StatusChip';
+export { ToastProvider, useToast } from './Toast';
 export { TxError } from './TxError';
 export { TxProgress } from './TxProgress';

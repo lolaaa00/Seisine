@@ -87,6 +87,16 @@ export function NewHandover() {
 
   const tx = useSeisinTx();
 
+  function canAdvance(s: number, d: Draft): boolean {
+    switch (s) {
+      case 0: return isAddress(d.nft) && !!d.tokenId;
+      case 1: return isAddress(d.buyer) && isAddress(d.reviewer) && !!d.price && Number(d.price) > 0;
+      case 2: return true;
+      case 3: return true;
+      default: return true;
+    }
+  }
+
   const exportDraft = () => {
     const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -181,6 +191,9 @@ export function NewHandover() {
               onChange={(e) => set('nft', e.target.value)}
             />
             <span className={s.hint}>The TapeOut Processor contract that holds your site's NFT.</span>
+            {draft.nft && !isAddress(draft.nft) && (
+              <span className={s.error}>Not a valid address</span>
+            )}
           </div>
           <div className={s.fieldGroup}>
             <label className={s.label}>Token ID</label>
@@ -190,6 +203,7 @@ export function NewHandover() {
               value={draft.tokenId}
               onChange={(e) => set('tokenId', e.target.value)}
             />
+            <span className={s.hint}>Usually 1 for TapeOut sites.</span>
           </div>
           <div className={s.fieldGroup}>
             <label className={s.label}>Site description (optional)</label>
@@ -421,7 +435,7 @@ export function NewHandover() {
           <span />
         )}
         {step < STEPS.length - 1 && (
-          <Button onClick={() => setStep((s) => s + 1)}>Continue</Button>
+          <Button onClick={() => setStep((s) => s + 1)} disabled={!canAdvance(step, draft)}>Continue</Button>
         )}
       </div>
     </div>

@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { WagmiProvider } from 'wagmi';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { config } from './state/wagmi';
+import { ToastProvider } from './kit';
 import { Layout } from './components/Layout';
 import { Home } from './screens/Home';
 import { Mine } from './screens/Mine';
@@ -23,6 +24,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
+        <ToastProvider>
         <BrowserRouter>
           <Routes>
             <Route element={<Layout />}>
@@ -39,6 +41,7 @@ createRoot(document.getElementById('root')!).render(
             </Route>
           </Routes>
         </BrowserRouter>
+        </ToastProvider>
       </QueryClientProvider>
     </WagmiProvider>
   </StrictMode>,

@@ -138,17 +138,52 @@
   .page {
     max-width: none;
     color: #000;
+    font-size: 11pt;
+    padding: 0;
+  }
+
+  .sealBlock {
+    border-bottom-color: #000;
+    page-break-after: avoid;
+  }
+
+  .sealTitle {
+    color: #000;
+  }
+
+  .outcome {
+    color: #000 !important;
+  }
+
+  .row {
+    border-bottom-color: #ccc;
+    color: #000;
+  }
+
+  .rowLabel {
+    color: #333;
+  }
+
+  .limitations {
+    color: #333;
+  }
+
+  .verifySection {
+    background: none;
+    border-color: #ccc;
+    color: #333;
+  }
+
+  .verifyTitle {
+    color: #000;
   }
 
   .verifyActions {
     display: none;
   }
 
-  .sealBlock {
-    border-bottom-color: #000;
-  }
-
-  .outcome[data-state='settled'] {
-    color: #000;
+  .certFooter {
+    color: #666;
+    border-top-color: #ccc;
   }
 }

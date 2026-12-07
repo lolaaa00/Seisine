@@ -10,7 +10,7 @@ import {
   reasonLabel,
   outcomeSealText,
 } from '@seisin/core';
-import { DeedPanel, HashChip, Button, Seal, Skeleton } from '../kit';
+import { DeedPanel, HashChip, Button, Seal, Skeleton, useToast } from '../kit';
 import type { SealLevel } from '../kit/Seal';
 import { useSeisinAddress } from '../state/contracts';
 import s from './Certificate.module.css';
@@ -87,6 +87,7 @@ export function Certificate() {
   const { id } = useParams<{ id: string }>();
   const dealId = BigInt(id ?? '0');
   const seisin = useSeisinAddress();
+  const toast = useToast();
 
   const { data, isLoading } = useReadContracts({
     contracts: [
@@ -210,7 +211,7 @@ export function Certificate() {
           <Button variant="secondary" onClick={handleExportEvidence}>
             Export evidence JSON
           </Button>
-          <Button variant="secondary" onClick={() => navigator.clipboard.writeText(window.location.href)}>
+          <Button variant="secondary" onClick={() => { navigator.clipboard.writeText(window.location.href); toast('Link copied'); }}>
             Copy link
           </Button>
         </div>

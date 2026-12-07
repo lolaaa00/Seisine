@@ -90,3 +90,10 @@ Decision: Added BetaStrip (§3.3), Seal SVG with 6 variants (§3.4), RegisterStr
 Alternatives considered: None; all required by spec.
 Effect on spec: Implements P12 visual requirements and completes Certificate per §9.5.
 Approval: None needed.
+
+### D-014 · 2026-12-07 · Final polish: Toast, wizard validation, print stylesheet
+Context: Deadline day final push. Certificate copy button had no feedback. NewHandover wizard allowed advancing with empty/invalid fields. Certificate print output was minimal.
+Decision: Added Toast component (provider pattern with useToast hook). Added step validation to NewHandover (address validation on steps 0/1, price > 0 on step 1). Expanded Certificate print stylesheet (full black-on-white, hidden action buttons). Added @types/node to fix lint. 100 Vitest tests all pass.
+Alternatives considered: None; all polish items for submission quality.
+Effect on spec: No spec changes. Improves UX quality for §3.4 visual direction.
+Approval: None needed.
