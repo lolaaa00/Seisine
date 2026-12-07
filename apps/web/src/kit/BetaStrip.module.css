@@ -16,6 +16,12 @@
   opacity: 0.5;
 }
 
+@media print {
+  .strip {
+    display: none !important;
+  }
+}
+
 @media (max-width: 480px) {
   .strip {
     flex-wrap: wrap;

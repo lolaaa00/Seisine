@@ -3,7 +3,7 @@ import { useAccount, useReadContracts } from 'wagmi';
 import { SEISIN_ABI, DEAL_STATES, type DealState, formatUSDC } from '@seisin/core';
 import { useSeisinAddress } from '../state/contracts';
 import { useSeisinTx } from '../hooks/useSeisinTx';
-import { Button, DeedPanel, HashChip, TxError, TxProgress } from '../kit';
+import { Button, DeedPanel, HashChip, Skeleton, ErrorState, TxError, TxProgress } from '../kit';
 import type { TxStep } from '../kit/TxProgress';
 import s from './Accept.module.css';
 
@@ -23,7 +23,7 @@ export function Accept() {
     ],
   });
 
-  if (isLoading) return <div className={s.loading}>Loading…</div>;
+  if (isLoading) return <div className={s.loading}><Skeleton lines={4} /></div>;
 
   const core = data?.[0]?.result as any;
   const config = data?.[1]?.result as any;

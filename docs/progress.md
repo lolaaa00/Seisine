@@ -165,6 +165,15 @@ Done:
 - Review screen: Skeleton loading state
 - 103 Vitest tests passing; production build 764 KB / 234 KB gzip
 
+## 2026-12-07 · Phase P12 — Final deadline polish
+Done:
+- 404 catch-all route (NotFound screen with ErrorState)
+- "Share address" link added to nav for connected users (§3.3)
+- Accept screen: Skeleton loading state replaces plain text
+- Print stylesheet: BetaStrip, header, footer, network guard hidden when printing
+- Global print override: white background, black text
+- 105 Vitest tests passing; production build 764 KB / 234 KB gzip
+
 ## Status summary (2026-12-07, deadline day)
 
 ### Completed
@@ -173,7 +182,7 @@ Done:
 - P2: Architecture decisions (D-001 through D-010)
 - P3: Settlement contract (Seisin.sol, 718 lines, full lifecycle)
 - P4: Unit tests (61 tests, 12 suites, all passing)
-- P5: Core TypeScript library (types, fingerprint, manifest, deal, abi, errors; 103 Vitest tests)
+- P5: Core TypeScript library (types, fingerprint, manifest, deal, abi, errors; 105 Vitest tests)
 - P6: Frontend foundation (all §3.2 routes, 15 kit components, wagmi integration, CSS per §3.4)
 - P7: Transaction orchestration (error catalogue, tx hooks, USDC approval, error display)
 - P8: Wallet integration (all actions wired: fund, submit, accept, cancel, expire, dispute, resolve, address setters)

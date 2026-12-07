@@ -130,6 +130,19 @@
   color: var(--ink);
 }
 
+@media print {
+  .networkGuard,
+  .header,
+  .footer {
+    display: none !important;
+  }
+
+  .main {
+    padding: 0;
+    max-width: none;
+  }
+}
+
 @media (max-width: 640px) {
   .header {
     flex-direction: column;

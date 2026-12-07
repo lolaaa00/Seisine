@@ -43,6 +43,11 @@ export function Layout() {
               My handovers
             </Link>
           )}
+          {isConnected && (
+            <Link to="/connect" className={s.navLink}>
+              Share address
+            </Link>
+          )}
           {isConnected ? (
             <Button
               variant="secondary"

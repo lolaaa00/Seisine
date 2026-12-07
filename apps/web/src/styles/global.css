@@ -104,6 +104,13 @@ img, svg {
   }
 }
 
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
