@@ -154,6 +154,17 @@ Done:
 - 100 Vitest tests passing; production build 758 KB / 232 KB gzip
 - All lint checks pass (tsc --noEmit in both core and web)
 
+## 2026-12-07 · Phase P12 — UX hardening
+Done:
+- Wallet balance display in header (USDC + OKB) per §3.3
+- Fund disclosure gate: Fund button disabled until buyer reads disclosure panel (PR-16)
+- Disclosure onOpen callback
+- ErrorState component: proper error display with wax icon, title, message, action
+- HandoverHub and Certificate error states upgraded (not found, connection failed)
+- Review screen: mobile tab bar (Preview / Checks) below 768px with sticky decision bar
+- Review screen: Skeleton loading state
+- 103 Vitest tests passing; production build 764 KB / 234 KB gzip
+
 ## Status summary (2026-12-07, deadline day)
 
 ### Completed
@@ -162,8 +173,8 @@ Done:
 - P2: Architecture decisions (D-001 through D-010)
 - P3: Settlement contract (Seisin.sol, 718 lines, full lifecycle)
 - P4: Unit tests (61 tests, 12 suites, all passing)
-- P5: Core TypeScript library (types, fingerprint, manifest, deal, abi, errors; 100 Vitest tests)
-- P6: Frontend foundation (all §3.2 routes, 13 kit components, wagmi integration, CSS per §3.4)
+- P5: Core TypeScript library (types, fingerprint, manifest, deal, abi, errors; 103 Vitest tests)
+- P6: Frontend foundation (all §3.2 routes, 15 kit components, wagmi integration, CSS per §3.4)
 - P7: Transaction orchestration (error catalogue, tx hooks, USDC approval, error display)
 - P8: Wallet integration (all actions wired: fund, submit, accept, cancel, expire, dispute, resolve, address setters)
 - P10: Certificate (outcome labels, evidence export, seal, verification steps)

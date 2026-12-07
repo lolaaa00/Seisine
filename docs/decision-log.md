@@ -97,3 +97,10 @@ Decision: Added Toast component (provider pattern with useToast hook). Added ste
 Alternatives considered: None; all polish items for submission quality.
 Effect on spec: No spec changes. Improves UX quality for §3.4 visual direction.
 Approval: None needed.
+
+### D-015 · 2026-12-07 · UX hardening: wallet balances, fund disclosure, error states, Review mobile
+Context: Deadline day. §3.3 header spec requires USDC/OKB balances. PR-16 requires Fund button disabled until disclosure read. §3.8 requires proper error states. §3.4 requires Review mobile tabs.
+Decision: Added useWalletBalances hook (reads native OKB balance and ERC-20 USDC balance). Fund disclosure gate uses Disclosure onOpen callback. Created ErrorState component for not-found and connection errors. Review screen uses mobile tab bar below 768px with sticky decision bar. 103 Vitest tests all pass.
+Alternatives considered: None; all required by spec sections.
+Effect on spec: Implements PR-16 fund disclosure gate, §3.3 header balances, §3.8 error states, §3.4 Review mobile layout.
+Approval: None needed.
