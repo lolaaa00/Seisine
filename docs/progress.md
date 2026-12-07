@@ -180,6 +180,14 @@ Done:
 - 105 Vitest tests passing; production build 765 KB / 234 KB gzip
 - Verified: no horizontal scroll at 360px
 
+## 2026-12-07 · Phase P12 — Final session (accessibility + build metadata)
+Done:
+- Disclosure component: fixed aria-labelledby (was undefined, now links to trigger button)
+- Certificate footer: build ID and ISO timestamp per §9.5 item 12
+- Vite define: __APP_BUILD_ID__ from env or date stamp
+- verify:all script scoped to unit tests (fork tests require RPC, documented in blockers)
+- All green: 105 Vitest, lint clean, 61 Foundry unit tests
+
 ## Status summary (2026-12-07, deadline day)
 
 ### Completed

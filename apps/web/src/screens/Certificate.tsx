@@ -219,8 +219,8 @@ export function Certificate() {
 
       <div className={s.certFooter}>
         <span>Seisin &middot; Delivered means yours.</span>
-        <span>Recomputed from on-chain data at {new Date().toLocaleString('en-GB')}.</span>
-        <span>v0.1.0-beta</span>
+        <span>Generated {new Date().toISOString()}</span>
+        <span>v0.1.0-beta &middot; build {__APP_BUILD_ID__}</span>
       </div>
     </div>
   );
