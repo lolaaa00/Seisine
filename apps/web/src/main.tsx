@@ -7,6 +7,7 @@ import { config } from './state/wagmi';
 import { ToastProvider } from './kit';
 import { Layout } from './components/Layout';
 import { Home } from './screens/Home';
+import { NotFound } from './screens/NotFound';
 import { Mine } from './screens/Mine';
 import { NewHandover } from './screens/NewHandover';
 import { HandoverHub } from './screens/HandoverHub';
@@ -38,6 +39,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="h/:id/accept" element={<Accept />} />
               <Route path="r/:id" element={<Reviewer />} />
               <Route path="c/:id" element={<Certificate />} />
+              <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
         </BrowserRouter>
