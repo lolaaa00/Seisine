@@ -10,7 +10,8 @@ import {
   reasonLabel,
   outcomeSealText,
 } from '@seisin/core';
-import { DeedPanel, HashChip, StatusChip, Button } from '../kit';
+import { DeedPanel, HashChip, Button, Seal } from '../kit';
+import type { SealLevel } from '../kit/Seal';
 import { useSeisinAddress } from '../state/contracts';
 import s from './Certificate.module.css';
 
@@ -24,6 +25,62 @@ function formatBlockDate(ts: number): string {
     minute: '2-digit',
     timeZoneName: 'short',
   });
+}
+
+function sealLevel(state: DealState, reason: Reason): SealLevel {
+  if (state === 'Settled' && reason === 'BuyerAccepted') return 'closed';
+  if (state === 'Settled' && reason === 'ReviewerReleased') return 'limited';
+  if (state === 'Settled') return 'transferred';
+  if (state === 'Cancelled') return 'none';
+  return 'unknown';
+}
+
+function buildEvidenceExport(
+  id: string,
+  seisin: string,
+  core: any,
+  config: any,
+  rawState: any,
+  timestamps: any,
+  fingerprints: any,
+  state: DealState,
+  reason: Reason,
+) {
+  return {
+    schema: 'seisin.evidence.v1',
+    chainId: 196,
+    contract: seisin,
+    dealId: Number(id),
+    outcome: outcomeSealText(state, reason),
+    parties: {
+      seller: core.seller,
+      buyer: core.buyer,
+      receiver: config.buyerReceiver,
+      reviewer: core.reviewer,
+    },
+    asset: {
+      nft: core.nft,
+      tokenId: core.tokenId?.toString(),
+      container: core.container,
+    },
+    settlement: {
+      price: formatUSDC(config.price ?? 0n),
+      currency: 'USDC',
+      feeBps: config.feeBps ? Number(config.feeBps) : 0,
+      round: rawState.round?.toString() ?? '0',
+    },
+    fingerprints: {
+      submitted: fingerprints?.submitted ?? null,
+      settled: fingerprints?.settled ?? null,
+    },
+    timestamps: {
+      openedAt: timestamps?.openedAt ? Number(timestamps.openedAt) : null,
+      fundBy: timestamps?.fundBy ? Number(timestamps.fundBy) : null,
+      submitBy: timestamps?.submitBy ? Number(timestamps.submitBy) : null,
+      reviewBy: timestamps?.reviewBy ? Number(timestamps.reviewBy) : null,
+    },
+    generatedAt: new Date().toISOString(),
+  };
 }
 
 export function Certificate() {
@@ -62,11 +119,23 @@ export function Certificate() {
   const fee = price ? (price * BigInt(feeBps)) / 10000n : 0n;
   const net = price ? price - fee : 0n;
   const outcome = outcomeSealText(state, reason);
+  const level = sealLevel(state, reason);
+
+  const handleExportEvidence = () => {
+    const evidence = buildEvidenceExport(id ?? '0', seisin, core, config, rawState, timestamps, fingerprints, state, reason);
+    const blob = new Blob([JSON.stringify(evidence, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `seisin-evidence-${id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className={s.page}>
-      <div className={s.seal}>
-        <div className={s.sealIcon}>⚖</div>
+      <div className={s.sealBlock}>
+        <Seal level={level} size={80} />
         <h1 className={s.sealTitle}>Instrument of Handover</h1>
         <div className={s.sealNumber}>No. {id}</div>
         <div className={s.outcome} data-state={state === 'Settled' ? 'settled' : state === 'Cancelled' ? 'cancelled' : 'pending'}>
@@ -81,37 +150,44 @@ export function Certificate() {
         <Row label="Reviewer" value={core.reviewer} mono />
       </DeedPanel>
 
-      <DeedPanel clause="§ 2" title="Subject">
+      <DeedPanel clause="§ 2" title="Asset">
         <Row label="Circuit NFT" value={core.nft} mono />
         <Row label="Token ID" value={core.tokenId?.toString()} />
         <Row label="Container" value={core.container} mono />
       </DeedPanel>
 
-      <DeedPanel clause="§ 3" title="Settlement">
+      <DeedPanel clause="§ 3" title="Deal">
+        <Row label="Deal ID" value={id ?? '—'} />
         <Row label="Price" value={`${formatUSDC(price ?? 0n)} USDC`} />
         <Row label="Net to seller" value={`${formatUSDC(net)} USDC`} />
         {fee > 0n && <Row label="Fee" value={`${formatUSDC(fee)} USDC (${feeBps / 100}%)`} />}
-        {fingerprints?.settled && fingerprints.settled !== '0x0000000000000000000000000000000000000000000000000000000000000000' && (
-          <Row label="Fingerprint" value={fingerprints.settled} mono />
-        )}
         <Row label="Round" value={rawState.round?.toString() ?? '0'} />
       </DeedPanel>
 
-      <DeedPanel clause="§ 4" title="Timeline">
+      <DeedPanel clause="§ 4" title="Settlement">
+        {fingerprints?.settled && fingerprints.settled !== '0x0000000000000000000000000000000000000000000000000000000000000000' && (
+          <Row label="Fingerprint" value={fingerprints.settled} mono />
+        )}
+        {fingerprints?.submitted && fingerprints.submitted !== '0x0000000000000000000000000000000000000000000000000000000000000000' && (
+          <Row label="Submitted fingerprint" value={fingerprints.submitted} mono />
+        )}
+        <Row label="State" value={state} />
+        <Row label="Reason" value={reasonLabel(reason)} />
+      </DeedPanel>
+
+      <DeedPanel clause="§ 5" title="Timeline">
         {timestamps?.openedAt > 0 && <Row label="Opened" value={formatBlockDate(Number(timestamps.openedAt))} />}
         {timestamps?.fundBy > 0 && <Row label="Fund deadline" value={formatBlockDate(Number(timestamps.fundBy))} />}
         {timestamps?.submitBy > 0 && <Row label="Submit deadline" value={formatBlockDate(Number(timestamps.submitBy))} />}
         {timestamps?.reviewBy > 0 && <Row label="Review deadline" value={formatBlockDate(Number(timestamps.reviewBy))} />}
       </DeedPanel>
 
-      <DeedPanel clause="§ 5" title="Contract">
+      <DeedPanel clause="§ 6" title="Contract">
         <Row label="Seisin contract" value={seisin} mono />
-        <Row label="Deal ID" value={id ?? '—'} />
-        <Row label="State" value={state} />
-        <Row label="Reason" value={reasonLabel(reason)} />
+        <Row label="Chain" value="X Layer (196)" />
       </DeedPanel>
 
-      <DeedPanel clause="§ 6" title="Limitations">
+      <DeedPanel clause="§ 7" title="Limitations">
         <ul className={s.limitations}>
           <li>This certificate states only what on-chain evidence supports. It does not prove the seller authored the content, kept no copy, or that the content is lawful.</li>
           <li>The registry implementation can be upgraded by TapeOut; Seisin detects changes but cannot prevent them.</li>
@@ -122,18 +198,28 @@ export function Certificate() {
       </DeedPanel>
 
       <div className={s.verifySection}>
-        <p>To verify this certificate, read the contract state at the Seisin address above with deal ID {id}.</p>
+        <h2 className={s.verifyTitle}>Verify this yourself</h2>
+        <p>Read the contract state at the Seisin address above with deal ID {id}. You can also export the evidence as JSON and re-verify independently.</p>
+        <ol className={s.verifySteps}>
+          <li>Connect to X Layer (chain ID 196) with any RPC.</li>
+          <li>Call <code>getDealCore({id})</code>, <code>getDealState({id})</code>, and the other getters on the Seisin contract.</li>
+          <li>Compare the returned values against this certificate.</li>
+        </ol>
         <div className={s.verifyActions}>
           <Link to={`/h/${id}`}><Button variant="secondary">View handover</Button></Link>
+          <Button variant="secondary" onClick={handleExportEvidence}>
+            Export evidence JSON
+          </Button>
           <Button variant="secondary" onClick={() => navigator.clipboard.writeText(window.location.href)}>
             Copy link
           </Button>
         </div>
       </div>
 
-      <div className={s.footer}>
+      <div className={s.certFooter}>
         <span>Seisin &middot; Delivered means yours.</span>
         <span>Recomputed from on-chain data at {new Date().toLocaleString('en-GB')}.</span>
+        <span>v0.1.0-beta</span>
       </div>
     </div>
   );

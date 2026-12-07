@@ -83,3 +83,10 @@ Decision: Moved outcomeLabel and outcomeSealText into @seisin/core for testabili
 Alternatives considered: None.
 Effect on spec: Implements P10 outcome labels and P12 copy review requirements.
 Approval: None needed.
+
+### D-013 · 2026-12-07 · P12 visual refinement: Beta strip, Seal, RegisterStrip, footer, Reviewer page
+Context: Deadline day. §3.3 requires Beta strip on all pages, §3.4 requires Seal SVG and RegisterStrip components, §3.3 requires footer with contract address. §9.5 Certificate requires evidence export and verification steps. Reviewer needs a dedicated evidence page (/r/:id).
+Decision: Added BetaStrip (§3.3), Seal SVG with 6 variants (§3.4), RegisterStrip (§3.4), Layout footer, Reviewer page. Certificate upgraded with Seal, evidence JSON export (seisin.evidence.v1 schema), and "Verify this yourself" section. Accessibility: aria-live on TxError, semantic landmarks, aria-labels.
+Alternatives considered: None; all required by spec.
+Effect on spec: Implements P12 visual requirements and completes Certificate per §9.5.
+Approval: None needed.

@@ -193,9 +193,8 @@ export function HandoverHub() {
         }
         if (isReviewer) return {
           text: `Review the evidence and make a decision by ${disputeBy}.`,
-          primary: 'Release to seller',
-          onPrimary: () => handleResolve(true),
-          secondary: [{ label: 'Return to buyer', onClick: () => handleResolve(false) }],
+          primary: 'Open evidence',
+          link: `/r/${id}`,
         };
         return { text: `With the Reviewer until ${disputeBy}.` };
       }

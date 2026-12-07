@@ -13,6 +13,7 @@ import { Review } from './screens/Review';
 import { Accept } from './screens/Accept';
 import { Certificate } from './screens/Certificate';
 import { Risks } from './screens/Risks';
+import { Reviewer } from './screens/Reviewer';
 import { Connect } from './screens/Connect';
 import './styles/global.css';
 
@@ -33,6 +34,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="h/:id" element={<HandoverHub />} />
               <Route path="h/:id/review" element={<Review />} />
               <Route path="h/:id/accept" element={<Accept />} />
+              <Route path="r/:id" element={<Reviewer />} />
               <Route path="c/:id" element={<Certificate />} />
             </Route>
           </Routes>

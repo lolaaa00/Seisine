@@ -7,7 +7,7 @@ interface Props {
 
 export function TxError({ error, onDismiss }: Props) {
   return (
-    <div style={{
+    <div role="alert" aria-live="assertive" style={{
       background: 'var(--paper-raised)',
       border: '1px solid var(--wax)',
       borderRadius: 'var(--radius)',

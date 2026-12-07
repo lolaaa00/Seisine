@@ -131,6 +131,18 @@ Done:
   (7) "transferred" = control token, (8) no quality judgment, (9) wrong address = permanent loss
 - Banned-word lint validates no forbidden claims in web source
 
+## 2026-12-07 · Phase P12 — Visual refinement (continued)
+Done:
+- BetaStrip component: "Beta · not independently audited · deal limit 25 USDC" on all pages (§3.3)
+- Seal SVG component: circle with key-and-gable glyph, 6 variants per §3.4 (none, verified, transferred, closed, limited, unknown)
+- RegisterStrip component: ruled register entries with date/event/tx link per §3.4
+- Certificate upgraded per §9.5: Seal integration, evidence JSON export (seisin.evidence.v1), "Verify this yourself" section with steps, Asset/Deal/Settlement sections split
+- Footer added to Layout: Risks link, Source repo link, contract address with explorer link, version
+- Nav updated: Risks link added per §3.3
+- Reviewer page (/r/:id): full evidence view with deal terms, fingerprints, timeline, decision panel
+- Accessibility: aria-live on TxError, role="alert", nav aria-label, footer role="contentinfo", Seal aria-label
+- 88 Vitest tests passing; production build 751 KB / 230 KB gzip
+
 ## Status summary (2026-12-07, deadline day)
 
 ### Completed

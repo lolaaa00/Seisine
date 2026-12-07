@@ -1,16 +1,19 @@
 import { Outlet, Link } from 'react-router-dom';
 import { useAccount, useConnect, useDisconnect } from 'wagmi';
 import { injected } from 'wagmi/connectors';
-import { Button } from '../kit';
+import { Button, BetaStrip } from '../kit';
+import { useSeisinAddress } from '../state/contracts';
 import s from './Layout.module.css';
 
 export function Layout() {
   const { address, isConnected } = useAccount();
   const { connect } = useConnect();
   const { disconnect } = useDisconnect();
+  const seisin = useSeisinAddress();
 
   return (
     <>
+      <BetaStrip cap="25" />
       <header className={s.header}>
         <div>
           <Link to="/" className={s.logo}>
@@ -18,7 +21,8 @@ export function Layout() {
           </Link>
           <span className={s.tagline}>Delivered means yours.</span>
         </div>
-        <nav className={s.nav}>
+        <nav className={s.nav} aria-label="Main">
+          <Link to="/risks" className={s.navLink}>Risks</Link>
           {isConnected && (
             <Link to="/mine" className={s.navLink}>
               My handovers
@@ -45,6 +49,35 @@ export function Layout() {
       <main className={s.main}>
         <Outlet />
       </main>
+      <footer className={s.footer} role="contentinfo">
+        <div className={s.footerInner}>
+          <div className={s.footerLinks}>
+            <Link to="/risks" className={s.footerLink}>Risks</Link>
+            <a
+              href="https://github.com/lolaaa00/Seisine"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={s.footerLink}
+            >
+              Source
+            </a>
+          </div>
+          <div className={s.footerMeta}>
+            <span className={s.footerContract}>
+              Contract:{' '}
+              <a
+                href={`https://www.oklink.com/xlayer/address/${seisin}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={s.footerAddr}
+              >
+                {seisin.slice(0, 6)}…{seisin.slice(-4)}
+              </a>
+            </span>
+            <span>v0.1.0-beta</span>
+          </div>
+        </div>
+      </footer>
     </>
   );
 }

@@ -1,0 +1,85 @@
+.page {
+  max-width: var(--max-reading);
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.back {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  background: var(--slate-wash);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  color: var(--ochre);
+  margin-bottom: var(--space-6);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: var(--text-sm);
+  gap: var(--space-3);
+}
+
+.rowLabel {
+  color: var(--ink-soft);
+  flex-shrink: 0;
+}
+
+.decision {
+  margin-top: var(--space-6);
+  padding: var(--space-6);
+  background: var(--paper-raised);
+  border: 2px solid var(--wax);
+  border-radius: var(--radius);
+}
+
+.decisionTitle {
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  color: var(--wax);
+  margin-bottom: var(--space-2);
+}
+
+.decisionText {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  line-height: 1.6;
+  margin-bottom: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.loading {
+  text-align: center;
+  padding: var(--space-12) 0;
+  color: var(--ink-soft);
+}
+
+.error {
+  color: var(--wax);
+  padding: var(--space-6);
+}
